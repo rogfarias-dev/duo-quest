@@ -1,5 +1,5 @@
-import type { PlayerId } from '../Types'
-import { PLAYERS } from '../data/Players'
+import type { PlayerId } from '../types'
+import { PLAYERS } from '../data/players'
 
 interface PlayerSwitchProps {
 	current: PlayerId;

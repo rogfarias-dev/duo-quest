@@ -1,10 +1,15 @@
 import { useState } from 'react'
-import type { PlayerId } from './Types'
+import type { PlayerId } from './types'
 import { PlayerSwitch } from './components/PlayerSwitch'
-import { Button } from './components/Button.tsx'
+import { useMissions } from './hooks/useMissions'
+import { MissionForm } from './components/MissionForm'
+import { PLAYERS, otherPlayer } from './data/players'
 
 export default function App() {
 	const [currentPlayer, setCurrentPlayer] = useState<PlayerId>('a')
+	const partner = otherPlayer[currentPlayer]
+	
+	const { mission, addMission, changeStatus, removeMission, heartOf } = useMissions()
 
 	return (
 		<main>
@@ -12,8 +17,10 @@ export default function App() {
 				<h1>Duo Quest</h1>
 			</header>
 			<PlayerSwitch current={currentPlayer} onChange={setCurrentPlayer} />
-			
-			<Button variant="secondary">Botão teste</Button>
+			<MissionForm 
+				receiverName={PLAYERS[partner]}
+				onSubmit={(data) => addMission(data, currentPlayer)}
+			/>
 		</main>
 	)
 }

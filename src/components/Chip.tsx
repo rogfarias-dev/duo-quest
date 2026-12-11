@@ -1,4 +1,4 @@
-import type { MissionStatus } from '../Types'
+import type { MissionStatus } from '../types'
 
 const STATUS_INFO: Record<MissionStatus, { label: string; classes: string }> = {
 	aberta: { label: 'Aberta', classes: 'bg-status-aberta'},

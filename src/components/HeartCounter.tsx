@@ -1,5 +1,5 @@
-import type { PlayerId } from '../Types'
-import { PLAYERS, PLAYER_STYLE } from '../data/Players'
+import type { PlayerId } from '../types'
+import { PLAYERS, PLAYER_STYLE } from '../data/players'
 
 interface HeartCounterProps {
 	player: PlayerId;
