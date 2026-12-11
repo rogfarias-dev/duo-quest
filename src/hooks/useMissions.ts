@@ -28,7 +28,7 @@ export function useMissions() {
 		setMissions((prev) => prev.filter((m) => m.id !== id));
 	}
 	
-	function heartsOf() {
+	function heartsOf(player: PlayerId): number {
 		return missions
 			.filter((m) => m.status === 'aprovada' && otherPlayer(m.from) === player)
 			.reduce((total, m) => total + m.reward, 0)

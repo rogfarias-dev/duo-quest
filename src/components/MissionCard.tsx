@@ -7,7 +7,7 @@ interface MissionCardProps {
 	mission: Mission;
 	currentPlayer: PlayerId;
 	onSubmit: (id: number) => void;
-	onApprove: (id: number) => void:
+	onApprove: (id: number) => void;
 	onRedo: (id: number) => void;
 	onRemove: (id: number) => void;
 }
@@ -61,5 +61,4 @@ export function MissionCard({mission, currentPlayer, onSubmit, onApprove, onRedo
 		  </div>
 		</li>
 	  );
-}
 }
