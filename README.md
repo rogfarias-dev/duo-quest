@@ -119,8 +119,8 @@ src/
 
 Feito por **Rogxr**.
 
-- GitHub: [@SEU-USUARIO](https://github.com/SEU-USUARIO)
-- LinkedIn: [seu-perfil](https://www.linkedin.com/in/SEU-PERFIL)
+- GitHub: [@rogfarias-dev](https://github.com/rogfarias-dev)
+- LinkedIn: [rogfarias-dev](https://www.linkedin.com/in/rogfarias-dev)
 
 ## Licença
 
