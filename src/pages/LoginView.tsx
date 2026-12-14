@@ -26,7 +26,7 @@ const LoginView = () => {
           type="button"
           className="w-full rounded-xl border-1 border-rosa bg-painel/60 py-4 text-xs font-bold tracking-wide text-white uppercase active:scale-95"
         >
-          Criar conta
+          Github
         </button>
       </div>
     </main>
