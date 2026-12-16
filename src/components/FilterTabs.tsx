@@ -29,7 +29,7 @@ export const FilterTabs = ({ current, onChange }: FilterTabsProps) => {
 						role="tab"
 						aria-selected={active}
 						onClick={() => onChange(tab.id)}
-						className={`shrink-0 border-b-3 py-1 mb-3 tracking-wide whitespace-nowrap uppercase ${active ? 'border-rosa text-rosa' : 'border-transparent text-white/40'}`}
+						className={`shrink-0 border-b-2 py-1 text-sm font-titulo mb-3 tracking-wide whitespace-nowrap uppercase ${active ? 'border-rosa text-rosa' : 'border-transparent text-white/30'}`}
 					>
 						{tab.label}
 					</button>

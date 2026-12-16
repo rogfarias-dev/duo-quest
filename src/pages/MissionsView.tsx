@@ -12,6 +12,8 @@ const MissionsView = () => {
 	const [filter, setFilter] = useState<MissionFilter>('aberta')
 	const { missions, addMission, changeStatus, removeMission, heartsOf } = useMissions()
 	
+	const visibleMissions = filter === 'abertas' ? missions : missions.filter((m) => m.status === filter)
+	
 	return (
 		<main className='flex min-h-full flex-col bg-noite'>
 			<header className='relative h-32 mb-3 bg-[url(/header-bg.jpeg)] bg-cover bg-center'>
@@ -30,7 +32,7 @@ const MissionsView = () => {
 				<FilterTabs current={filter} onChange={setFilter} />
 				
 				<MissionList
-					missions={missions}
+					missions={visibleMissions}
 					currentPlayer={currentPlayer}
 					onSubmit={(id) => changeStatus(id, 'em_revisao')}
 					onApprove={(id) => changeStatus(id, 'aprovada')}
