@@ -20,7 +20,7 @@ export function MissionCard({mission, currentPlayer, onSubmit, onApprove, onRedo
 	
 	return (
 		<li className={`bg-painel flex gap-3 border-t-[3px] border-rosa p-3 text-white ${isApproved ? 'opacity-70' : ''}`}>
-		  <div className={`font-titulo grid w-10 shrink-0 place-items-center text-xl font-bold text-painel ${PLAYER_STYLE[mission.from].bg}`}>
+		  <div className={`font-titulo grid w-10 h-10 shrink-0 place-items-center text-xl font-bold text-painel ${PLAYER_STYLE[mission.from].bg}`}>
 			{isApproved ? '✓' : '!'}
 		  </div>
 

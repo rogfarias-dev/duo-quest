@@ -16,7 +16,7 @@ export function MissionList({ missions, currentPlayer, ...handlers}: MissionList
 	}
 	
 	return (
-		<ul>
+		<ul className='space-y-3'>
 		{missions.map((m) => (
 			<MissionCard key={m.id} mission={m} currentPlayer={currentPlayer} {...handlers} />
 		))}
