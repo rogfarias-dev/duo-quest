@@ -1,10 +1,15 @@
-import { MissionList } from '../components/MissionList' 
-import { HeartCounter } from '../components/HeartCounter'
+import { useState } from 'react'
 import { useMissions } from '../hooks/useMissions'
 import type { PlayerId } from '../types'
+import type { MissionFilter } from '../components/FilterTabs'
+import { MissionList } from '../components/MissionList' 
+import { HeartCounter } from '../components/HeartCounter'
+import { FilterTabs } from '../components/FilterTabs'
+
 
 const MissionsView = () => {
 	const currentPlayer: PlayerId = 'a'
+	const [filter, setFilter] = useState<MissionFilter>('aberta')
 	const { missions, addMission, changeStatus, removeMission, heartsOf } = useMissions()
 	
 	return (
@@ -22,6 +27,8 @@ const MissionsView = () => {
 			</header>
 			
 			<section className="mx-3">
+				<FilterTabs current={filter} onChange={setFilter} />
+				
 				<MissionList
 					missions={missions}
 					currentPlayer={currentPlayer}
