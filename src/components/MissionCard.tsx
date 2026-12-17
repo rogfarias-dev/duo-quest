@@ -26,7 +26,7 @@ export function MissionCard({mission, onSelect}: MissionCardProps) {
 						{sender[0]}
 					</span>
 					
-					<span className="font-titulo block text-xl leading-tight font-bold uppercase">
+					<span className="font-titulo block text-lg leading-tight font-bold uppercase">
 						{mission.title}
 					</span>
 				</span>
@@ -36,13 +36,13 @@ export function MissionCard({mission, onSelect}: MissionCardProps) {
 					className="min-w-0 space-y-1 flex-1"
 				>
 					
-					<span className="block text-sm">
+					<span className="block text-xs">
 						<span className="text-rosa">+♥</span>{' '}
 						<span className="text-texto-suave">
 							A {sender} vai gostar disso
 						</span>
 					</span>
-					<span className="block text-sm text-texto-suave">{mission.hint}</span>
+					<span className="block text-xs text-texto-suave">{mission.hint}</span>
 				</span>
 			</button>
 		

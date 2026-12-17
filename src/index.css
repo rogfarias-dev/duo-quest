@@ -7,6 +7,18 @@
   Ex.: --color-painel => bg-painel, text-painel, border-painel
 */
 @theme {
+  --animate-sheet-up: sheet-up 220ms ease-out;
+  --animate-fade-in: fade-in 220ms ease-out;
+  
+  @keyframes sheet-up {
+	  from { transform: translateY(100%); }
+	  to { transform: translateY(0); }
+  }
+  @keyframes fade-in {
+	  from { opacity: 0; }
+	  to { opacity: 1; }
+  }
+	
   --color-rosa: #f06fb0;
   --color-rosa-suave: #f9a8d4;
 
@@ -36,7 +48,6 @@
   --font-corpo: "Inter", system-ui, sans-serif;
 }
 
-/* Fundo estilo mapa: duas camadas de "ruas" feitas só com gradiente CSS */
 body {
   font-family: var(--font-corpo);
   background-color: var(--color-mapa-base);

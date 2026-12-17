@@ -1,0 +1,156 @@
+import { useState, useRef, useId, useEffect } from 'react'
+import type { Mission, PlayerId } from '../types'
+import { PLAYERS, PLAYERS_STYLE, otherPlayer } from '../data/players'
+import { Chip } from './Chip'
+import { Button } from './Button'
+
+
+function getInfo(mission: Mission, isSender: boolean): string {
+	const sender = PLAYERS[mission.from].name
+	const receiver = PLAYERS[otherPlayer(mission.from)].name
+	
+	if (mission.status === 'aprovada') `Aprovada! ${receiver} ganhou ${mission.reward} ♥.`
+	
+	if (isSender) {
+		return mission.status ==='em_revisao'
+		? `${receiver} marcou como feita. Confira e aprove para liberar ${mission.reward} ♥.`
+		: `Aguardando ${receiver} fazer esta missão.`
+	}
+	
+	return mission.status === 'aberta'
+	? `Ao marcar como feita, ${sender} recebe o aviso para aprovar.`
+	: `Aguardando ${sender} aprovar.`
+}
+
+
+interface SheetBodyProps {
+	mission: Mission
+	currentPlayer: PlayerId
+	onClose: () => void
+	onSubmit: (id: number) => void
+	onApprove: (id: number) => void
+	onRedo: (id: number) => void
+	onRemove: (id: number) => void
+}
+
+function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemove}: SheetBodyProps) {
+	
+	const [confirmRemove, setConfirmRemove] = useState(false)
+	
+	const titleId = useId()
+	const dialogRef = useRef<HTMLDivElement>(null)
+	
+	const isSender = mission.from === currentPlayer
+	const sender = PLAYERS[mission.from].name
+	const receiver = PLAYERS[otherPlayer(mission.from)].name
+	
+	useEffect(() => {
+		function handleKeyDown(e: keyboardEvent) {
+			if (e.key === 'Escape') onClose()
+		}
+		document.addEventListener('keydown', handleKeyDown)
+		
+		return () => document.removeEventListener('keydown', handleKeyDown)
+	}, [onClose])
+	
+	useEffect(() => {
+		const previous = document.activeElement as HTMLElement | null
+		dialogRef.current?.focus()
+		return () => previous?.focus
+	}, [])
+	
+	function run(action: (id: number) => void) {
+		action(mission.id)
+		onClose()		
+	}
+
+	const info = confirmRemove ? 'Remover esta missão? Isso não pode ser desfeito.' : getInfo(mission, isSender)
+
+	return (
+		<div className="absolute inset-0 z-30 flex items-end">
+
+			<button
+				type="button"
+				aria-label="Fechar"
+				tabIndex={-1}
+				onClick={() => console.log(teste)}
+				className="absolute inset-0 bg-noite/75"
+			/>
+			
+			<div
+				ref={dialogRef}
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby={titleId}
+				tabIndex={-1}
+				className="animate-sheet-up relative w-full rounded-t-[18px] border-t-[3px] border-rosa bg-painel px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white outline-none motion-reduce:animate-none"
+			>
+				
+				<div
+					className="mx-auto mb-4 h-1.5 w-11 rounded-full bg-white/30"
+					aria-hidden="true"
+				/>
+				
+				<div className="flex gap-3">
+					<span
+						aria-hidden="true"
+						className={`font-titulo grid h-10 w-10 shrink-0 place-items-center text-xl font-bold text-painel ${PLAYER_STYLE[mission.from].bg}`}
+					>
+						{sender[0]}
+					</span>
+					
+					<div className="min-w-0 flex-1">
+						<h2 id={titleId} className="font-titulo text-lg leading-tight font-bold uppercase">
+							{mission.title}
+						</h2>
+						<p className="text-sm text-texto-suave">{mission.hint}</p>
+						<p className="mt-0.5 text-xs text-texto-apagado">
+							De {sender} para {receiver}
+						</p>
+						<div className="mt-2">
+							<Chip status={mission.status} />
+						</div>
+					</div>
+					<span className="font-titulo text-xl font-bold text-rosa">{mission.reward} ♥</span>					
+				</div>
+				
+				<p aria-live="polite" className="mt-4 rounded-lg bg-painel-input px-3 py-3 text-sm text-texto-suave">
+					{info}
+				</p>
+				
+				<div className='mt-4 flex flex-col gap-2.5'>
+					{confirmRemove ? (
+						<>
+							<Button size='lg' onClick{() => setConfirmRemove(false)}>Cancelar</Button>
+							<Button size='lg' variant="danger" onClick{() => run(onRemove)}>Remover missão</Button>
+						</>
+					) : (
+						<>
+							{!isSender && mission.status === "aberta" && (
+								<Button size='lg' onClick={() => run(onSubmit)}>
+									Marcar como feita
+								</Button>
+							)}
+							
+							{isSender && mission.status === 'em_revisao' && (
+								<>
+									<Button size='lg' onClick={() => run(onApprove)}>Aprovar +{mission.reward} ♥</Button>
+									<div className='grid grid-cols-2 gap-2.5'>
+										<Button size='lg' variant='secondary' onClick={() => run(onRedo)}>Refazer</Button>
+										<Button size='lg' variant='danger' onClick{() => setConfirmRemove(true)}>Remover</Button>
+									</div>
+								</>
+							)}
+							
+							{isSender && mission.status === 'aberta' && (
+								<Button size='lg' variant='danger' onClick={() => setRemoveConfirm(true)}>Remover missão</Button>
+							)}
+						
+							<Button variant='ghost' onClick={onClose}>Fechar</Button>
+						</>
+					)}
+				</div>
+			</div>
+		</div>
+	)
+}
