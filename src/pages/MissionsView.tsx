@@ -2,15 +2,21 @@ import { useState } from 'react'
 import { useMissions } from '../hooks/useMissions'
 import type { PlayerId } from '../types'
 import type { MissionFilter } from '../components/FilterTabs'
-import { MissionList } from '../components/MissionList' 
+import { MissionSheet } from '../components/MissionSheet'
+import { MissionList } from '../components/MissionList'
 import { HeartCounter } from '../components/HeartCounter'
 import { FilterTabs } from '../components/FilterTabs'
 
 
 const MissionsView = () => {
+	
+	const [selectId, setSelectId] = useState<number | null>(null)
+	
 	const currentPlayer: PlayerId = 'a'
 	const [filter, setFilter] = useState<MissionFilter>('aberta')
 	const { missions, addMission, changeStatus, removeMission, heartsOf } = useMissions()
+	
+	const selectedMission = missions.find((m) => m.id === selectId) ?? null
 	
 	const visibleMissions = filter === 'abertas' ? missions : missions.filter((m) => m.status === filter)
 	
@@ -33,13 +39,20 @@ const MissionsView = () => {
 				
 				<MissionList
 					missions={visibleMissions}
-					currentPlayer={currentPlayer}
-					onSubmit={(id) => changeStatus(id, 'em_revisao')}
-					onApprove={(id) => changeStatus(id, 'aprovada')}
-					onRedo={(id) => changeStatus(id, 'aberta')}
-					onRemove={removeMission}
+					onSelect={setSelectId}
 				/>
 			</section>
+			
+			<MissionSheet
+				mission={selectedMission}
+				currentPlayer={currentPlayer}
+				onClose={() => setSelectId(null)}
+				onSubmit={(id) => changeStatus(id, 'em_revisao')}
+				onApprove={(id) => changeStatus(id, 'aprovada')}
+				onRedo={(id) => changeStatus(id, 'aberta')}
+				onRemove={removeMission}
+			/>
+			
 		</main>
 	)
 }

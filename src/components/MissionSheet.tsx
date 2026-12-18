@@ -1,6 +1,6 @@
 import { useState, useRef, useId, useEffect } from 'react'
 import type { Mission, PlayerId } from '../types'
-import { PLAYERS, PLAYERS_STYLE, otherPlayer } from '../data/players'
+import { PLAYERS, PLAYER_STYLE, otherPlayer } from '../data/players'
 import { Chip } from './Chip'
 import { Button } from './Button'
 
@@ -9,7 +9,7 @@ function getInfo(mission: Mission, isSender: boolean): string {
 	const sender = PLAYERS[mission.from].name
 	const receiver = PLAYERS[otherPlayer(mission.from)].name
 	
-	if (mission.status === 'aprovada') `Aprovada! ${receiver} ganhou ${mission.reward} ♥.`
+	if (mission.status === 'aprovada') return `Aprovada! ${receiver} ganhou +${mission.reward} ♥.`
 	
 	if (isSender) {
 		return mission.status ==='em_revisao'
@@ -33,7 +33,7 @@ interface SheetBodyProps {
 	onRemove: (id: number) => void
 }
 
-function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemove}: SheetBodyProps) {
+function SheetBody({ mission, currentPlayer, onClose, onSubmit, onApprove, onRedo, onRemove}: SheetBodyProps) {
 	
 	const [confirmRemove, setConfirmRemove] = useState(false)
 	
@@ -45,7 +45,7 @@ function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemov
 	const receiver = PLAYERS[otherPlayer(mission.from)].name
 	
 	useEffect(() => {
-		function handleKeyDown(e: keyboardEvent) {
+		function handleKeyDown(e: KeyboardEvent) {
 			if (e.key === 'Escape') onClose()
 		}
 		document.addEventListener('keydown', handleKeyDown)
@@ -55,8 +55,8 @@ function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemov
 	
 	useEffect(() => {
 		const previous = document.activeElement as HTMLElement | null
-		dialogRef.current?.focus()
-		return () => previous?.focus
+		dialogRef.current?.focus({ preventScroll: true })
+		return () => previous?.focus({ preventScroll: true })
 	}, [])
 	
 	function run(action: (id: number) => void) {
@@ -73,8 +73,8 @@ function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemov
 				type="button"
 				aria-label="Fechar"
 				tabIndex={-1}
-				onClick={() => console.log(teste)}
-				className="absolute inset-0 bg-noite/75"
+				onClick={onClose}
+				className="animate-fade-in absolute inset-0 bg-noite/75 motion-reduce:animate-none"
 			/>
 			
 			<div
@@ -121,8 +121,8 @@ function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemov
 				<div className='mt-4 flex flex-col gap-2.5'>
 					{confirmRemove ? (
 						<>
-							<Button size='lg' onClick{() => setConfirmRemove(false)}>Cancelar</Button>
-							<Button size='lg' variant="danger" onClick{() => run(onRemove)}>Remover missão</Button>
+							<Button size='lg' onClick={() => setConfirmRemove(false)}>Cancelar</Button>
+							<Button size='lg' variant="danger" onClick={() => run(onRemove)}>Remover missão</Button>
 						</>
 					) : (
 						<>
@@ -137,13 +137,13 @@ function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemov
 									<Button size='lg' onClick={() => run(onApprove)}>Aprovar +{mission.reward} ♥</Button>
 									<div className='grid grid-cols-2 gap-2.5'>
 										<Button size='lg' variant='secondary' onClick={() => run(onRedo)}>Refazer</Button>
-										<Button size='lg' variant='danger' onClick{() => setConfirmRemove(true)}>Remover</Button>
+										<Button size='lg' variant='danger' onClick={() => setConfirmRemove(true)}>Remover</Button>
 									</div>
 								</>
 							)}
 							
 							{isSender && mission.status === 'aberta' && (
-								<Button size='lg' variant='danger' onClick={() => setRemoveConfirm(true)}>Remover missão</Button>
+								<Button size='lg' variant='danger' onClick={() => setConfirmRemove(true)}>Remover missão</Button>
 							)}
 						
 							<Button variant='ghost' onClick={onClose}>Fechar</Button>
@@ -153,4 +153,23 @@ function SheetBody({ mission, currentPlayer, onClose, onApprove, onRedo, onRemov
 			</div>
 		</div>
 	)
+}
+
+
+// -----------------------
+
+interface MissionSheetProps {
+	mission: Mission | null
+	currentPlayer: PlayerId
+	onClose: () => void
+	onSubmit: (id: number) => void
+	onApprove: (id: number) => void
+	onRedo: (id: number) => void
+	onRemove: (id: number) => void
+}
+
+export function MissionSheet({ mission, ...rest}: MissionSheetProps) {
+	if (!mission) return null
+	
+	return <SheetBody key={mission.id} mission={mission} {...rest}  />
 }
