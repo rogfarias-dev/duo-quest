@@ -26,7 +26,7 @@ export function MissionCard({mission, onSelect}: MissionCardProps) {
 						{sender[0]}
 					</span>
 					
-					<span className="font-titulo block text-lg leading-tight font-bold uppercase">
+					<span className="font-titulo block text-md leading-tight font-bold uppercase">
 						{mission.title}
 					</span>
 				</span>

@@ -179,7 +179,7 @@ const PairingStep = ({name}: PairingStepProps) => {
 
 // ---------------------------
 
-const PairingView = () => {
+export const PairingView = () => {
 	const [step, setStep] = useState<Step>('perfil')
 	const [name, setName] = useState('')
 	const [color, setColor] = useState<PlayerColor>('rosa')
@@ -217,5 +217,3 @@ const PairingView = () => {
     </main>
   )
 }
-
-export default PairingView

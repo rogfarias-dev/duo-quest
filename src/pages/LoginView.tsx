@@ -1,4 +1,4 @@
-const LoginView = () => {
+export function LoginView() {
   return (
     <main className="relative flex min-h-full place-content-center flex-col bg-[url('/login-bg.png')] bg-cover bg-top bg-no-repeat">
       <div
@@ -32,5 +32,3 @@ const LoginView = () => {
     </main>
   )
 }
-
-export default LoginView
