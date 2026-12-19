@@ -8,7 +8,7 @@ import { HeartCounter } from '../components/HeartCounter'
 import { FilterTabs } from '../components/FilterTabs'
 
 
-const MissionsView = () => {
+export const MissionsView = () => {
 	
 	const [selectId, setSelectId] = useState<number | null>(null)
 	
@@ -56,5 +56,3 @@ const MissionsView = () => {
 		</main>
 	)
 }
-
-export default MissionsView

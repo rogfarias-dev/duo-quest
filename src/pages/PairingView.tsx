@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { useNavigate } from 'react-router'
 
 type Step = 'perfil' | 'parear'
 type PlayerColor = 'rosa' | 'azul'
@@ -105,6 +106,7 @@ const PairingStep = ({name}: PairingStepProps) => {
 	const [joinCode, setJoinCode] = useState('')
 	
 	const canJoin = joinCode.replace('-', '').length >= 6
+	const navigate = useNavigate()
 	
 	return (
 		<div className="flex flex-col gap-4">
@@ -167,6 +169,7 @@ const PairingStep = ({name}: PairingStepProps) => {
 			<button
 			  type="button"
 			  disabled={!canJoin}
+			  onClick={() => navigate('/missoes')}
 			  className="font-titulo mt-3 w-full rounded-xl bg-mapa-rio py-3 text-lg font-bold tracking-wide text-painel uppercase active:scale-95 disabled:opacity-40 disabled:active:scale-100"
 			>
 			  Entrar
@@ -184,6 +187,8 @@ export const PairingView = () => {
 	const [name, setName] = useState('')
 	const [color, setColor] = useState<PlayerColor>('rosa')
 	
+	const navigate = useNavigate()
+	
     return (
     <main className="relative flex min-h-full flex-col bg-[url('/login-bg.png')] bg-cover bg-top bg-no-repeat">
 		<div className="absolute inset-0 bg-[#0c0c23]/75" aria-hidden="true" />
@@ -192,7 +197,7 @@ export const PairingView = () => {
 			<button
 				type="button"
 				aria-label="Voltar"
-				onClick={() => step === 'parear' && setStep('perfil')}
+				onClick={() => (step === 'parear' ? setStep('perfil') : navigate('/'))}
 				className="grid h-10 w-10 place-items-center rounded-lg bg-painel/80 text-xl text-white active:scale-95">
 				←
 			</button>
