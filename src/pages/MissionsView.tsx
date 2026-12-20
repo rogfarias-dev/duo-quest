@@ -6,6 +6,16 @@ import { MissionSheet } from "../components/MissionSheet";
 import { MissionList } from "../components/MissionList";
 import { HeartCounter } from "../components/HeartCounter";
 import { FilterTabs } from "../components/FilterTabs";
+import ScreenBackground from "../components/ScreenBackground";
+import PageHeader from "../components/PageHeader";
+import { PLAYERS } from "../data/players";
+import NewMissionButton from "../components/NewMissionButton";
+
+const EMPTY_TEXT: Record<MissionFilter, string> = {
+  aberta: "Nenhuma missão aberta.",
+  em_revisao: "Nenhuma missão em revisão.",
+  aprovada: "Nenhuma missão aprovada ainda.",
+};
 
 export const MissionsView = () => {
   const [selectId, setSelectId] = useState<number | null>(null);
@@ -22,29 +32,32 @@ export const MissionsView = () => {
       : missions.filter((m) => m.status === filter);
 
   return (
-    <main className="flex min-h-full flex-col bg-noite">
-      <header className="relative h-32 mb-3 bg-[url(/header-bg.jpeg)] bg-cover bg-center">
-        <div
-          className="absolute inset-0 bg-linear-to-b from-transparent via-noite/60 to-noite"
-          aria-hidden="true"
-        />
+    <>
+      <ScreenBackground>
+        <PageHeader
+          title="Missões"
+          subtitle={`Visão de ${PLAYERS[currentPlayer].name}`}
+        >
+          <HeartCounter player="a" hearts={heartsOf("a")} />
+          <HeartCounter player="b" hearts={heartsOf("b")} />
+        </PageHeader>
 
-        <div className="relative z-10 flex h-full items-end justify-between px-5 pb-4">
-          <h1 className="font-titulo text-3xl font-bold text-white uppercase">
-            Missões
-          </h1>
-          <div className="flex flex-row gap-3">
-            <HeartCounter player="a" hearts={heartsOf("a")} />
-            <HeartCounter player="b" hearts={heartsOf("b")} />
-          </div>
-        </div>
-      </header>
-
-      <section className="mx-3">
         <FilterTabs current={filter} onChange={setFilter} />
 
-        <MissionList missions={visibleMissions} onSelect={setSelectId} />
-      </section>
+        <section className="flex flex-1 flex-col px-6 pt-4 pb-6">
+          <MissionList
+            missions={visibleMissions}
+            onSelect={setSelectId}
+            emptyText={EMPTY_TEXT[filter]}
+          />
+
+          <NewMissionButton
+            onClick={() => {
+              console.log("teste");
+            }}
+          />
+        </section>
+      </ScreenBackground>
 
       <MissionSheet
         mission={selectedMission}
@@ -55,6 +68,6 @@ export const MissionsView = () => {
         onRedo={(id) => changeStatus(id, "aberta")}
         onRemove={removeMission}
       />
-    </main>
+    </>
   );
 };

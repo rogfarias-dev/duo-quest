@@ -18,8 +18,8 @@ export function AppLayout() {
   };
 
   return (
-    <div>
-      <div>
+    <div className="flex min-h-full flex-col">
+      <div className="flex-1 flex flex-col">
         <Outlet context={context} />
       </div>
       <BottomNav />

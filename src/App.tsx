@@ -3,6 +3,8 @@ import { MobileFrame } from "./components/MobileFrame";
 import { AppLayout } from "./components/AppLayout";
 import { PairingView } from "./pages/PairingView";
 import { MissionsView } from "./pages/MissionsView";
+import ShopView from "./pages/ShopView";
+import ProfileView from "./pages/ProfileView";
 
 const App = () => {
   return (
@@ -12,8 +14,8 @@ const App = () => {
 
         <Route element={<AppLayout />}>
           <Route path="/missoes" element={<MissionsView />} />
-          <Route path="/loja" element={<MissionsView />} />
-          <Route path="/perfil" element={<MissionsView />} />
+          <Route path="/loja" element={<ShopView />} />
+          <Route path="/perfil" element={<ProfileView />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
