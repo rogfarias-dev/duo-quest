@@ -56,7 +56,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegação Principal"
-      className="sticky bottom-0 z-20 border-t border-white/10 bg-painel pb-[env(safe-area-inset-bottom)]"
+      className="sticky bottom-0 z-20 rounded-t-2xl border-t border-white/10 bg-painel/90 pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-3">
         {ITEMS.map((i) => (
