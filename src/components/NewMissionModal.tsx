@@ -31,7 +31,7 @@ function RewardPicker({ value, onChange }: RewardPickerProps) {
             aria-checked={selected}
             aria-label={`${n} ${n}> 1 ? 'corações' : 'coração'`}
             onClick={() => onChange(n)}
-            className={`flex h-16 items-center justify-center rounded-xl border-2 border-rosa text-2xl active:scale-95 ${selected ? 'bg-rosa text-painel' : 'text-rosa'}`}
+            className={`flex h-16 items-center justify-center rounded-xl border-2 border-rosa text-2xl active:scale-95 ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
           >
             {"♥".repeat(n)}
           </button>
@@ -43,13 +43,18 @@ function RewardPicker({ value, onChange }: RewardPickerProps) {
 
 interface ModalBodyProps {
   currentPlayer: PlayerId;
-  // missions: Mission[];
+  missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;
   // onRemove: (id: number) => void;
 }
 
-function ModalBody({ currentPlayer, onClose, onSubmit }: ModalBodyProps) {
+function ModalBody({
+  currentPlayer,
+  missions,
+  onClose,
+  onSubmit,
+}: ModalBodyProps) {
   const [title, setTitle] = useState("");
   const [hint, setHint] = useState("");
   const [reward, setReward] = useState<Reward>(2);
@@ -57,6 +62,7 @@ function ModalBody({ currentPlayer, onClose, onSubmit }: ModalBodyProps) {
   const [touched, setTouched] = useState(false);
 
   const heading = useId();
+  const sentHeading = useId();
   const errorId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
 
@@ -64,6 +70,8 @@ function ModalBody({ currentPlayer, onClose, onSubmit }: ModalBodyProps) {
   const showError = !canSend && touched;
 
   const receiver = PLAYERS[otherPlayer(currentPlayer)].name;
+
+  const sent = missions.filter((m) => m.from === currentPlayer);
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -175,6 +183,25 @@ function ModalBody({ currentPlayer, onClose, onSubmit }: ModalBodyProps) {
               <p className="mt-2 text-xs text-texto-apagado">
                 Quanto vale para cumprir essa missão
               </p>
+            </section>
+
+            {/* lista de enviadas pelo proprio usuario */}
+            <section aria-labelledby={sentHeading}>
+              {/* liga o titulo da lista a propria lista */}
+              <h2
+                id={sentHeading}
+                className="font-titulo text-sm font-bold mb-2 tracking-wide text-texto-apagado uppercase"
+              >
+                Enviadas por você
+              </h2>
+
+              {sent.length === 0 ? (
+                <p className="rounded-xl border border-dashed text-texto-apagado/50 p-4 text-sm text-center text-texto-apagado">
+                  Nenhuma missão enviada
+                </p>
+              ) : (
+                <p>testes</p>
+              )}
             </section>
           </div>
         </form>
