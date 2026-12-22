@@ -6,7 +6,7 @@ interface ScreenBackgroundProps {
 
 const ScreenBackground = ({ children }: ScreenBackgroundProps) => {
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-[linear-gradient(rgb(12_12_35/0.85),rgb(12_12_35/0.75)),url('/login-bg.png')] bg-cover bg-top bg-no-repeat">
+    <div className="flex min-h-full flex-1 flex-col bg-[linear-gradient(rgb(12_12_35/0.65),rgb(12_12_35/1)),url('/login-bg.png')] bg-cover bg-top bg-no-repeat">
       {children}
     </div>
   );

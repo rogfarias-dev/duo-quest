@@ -1,10 +1,32 @@
 import { useId, useRef, useState, type SubmitEvent } from "react";
-import type { Mission, NewMission, PlayerId } from "../types";
+import type { Mission, MissionStatus, NewMission, PlayerId } from "../types";
 import ScreenBackground from "./ScreenBackground";
 import { PLAYERS, PLAYER_STYLE, otherPlayer } from "../data/players";
+import { Button } from "./Button";
 
 const REWARDS = [1, 2, 3] as const;
 type Reward = (typeof REWARDS)[number];
+
+const STATUS_STYLE: Record<
+  MissionStatus,
+  { label: string; border: string; text: string }
+> = {
+  aberta: {
+    label: "Aberta",
+    border: "border-status-aberta",
+    text: "text-status-aberta",
+  },
+  em_revisao: {
+    label: "Em Revisão",
+    border: "border-status-revisao",
+    text: "text-status-revisao",
+  },
+  aprovada: {
+    label: "Aprovada",
+    border: "border-status-aprovada",
+    text: "text-status-aprovada",
+  },
+};
 
 const INPUT_CLASSES =
   "mt-2 w-full rounded-lg border bg-painel-input px-4 py-3 text-white placeholder:text-texto-apagado-60";
@@ -41,12 +63,86 @@ function RewardPicker({ value, onChange }: RewardPickerProps) {
   );
 }
 
+interface sentRowProps {
+  mission: Mission;
+  confirming: boolean;
+  onAskRemove: (id: number) => void;
+  onCancel: () => void;
+  onConfirm: (id: number) => void;
+}
+
+const SentRow = ({
+  mission,
+  confirming,
+  onAskRemove,
+  onCancel,
+  onConfirm,
+}: sentRowProps) => {
+  const status = STATUS_STYLE[mission.status];
+  const canRemove = mission.status !== "aprovada";
+
+  if (confirming) {
+    return (
+      <li className="rounded-xl bg-painel/85 p-3">
+        <p className="text-sm text-white">Remover "{mission.title}"?</p>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <Button onClick={onCancel}>Cancelar</Button>
+          <Button variant="danger" onClick={() => onConfirm(mission.id)}>
+            Remover
+          </Button>
+        </div>
+      </li>
+    );
+  }
+
+  return (
+    <li className="flex item-stretch gap-2">
+      <div
+        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border-1-4 bg-painel/85 px-3 py-2.5 ${status.border}`}
+      >
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-bold text-white">
+            {mission.title}
+          </p>
+          <p className={`text-xs ${status.text}`}>{status.label}</p>
+        </div>
+        <span className="font-titulo text-lg font-bold text-rosa">
+          +{mission.reward} ♥
+        </span>
+      </div>
+
+      {canRemove && (
+        <button
+          type="button"
+          aria-label={`Remover ${mission.title}`}
+          onClick={() => onAskRemove(mission.id)}
+          className="grid w-12 shrink-0 place-items-center rounded-xl border border-white/20 text-texto-apagado active:scale-95"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+          </svg>
+        </button>
+      )}
+    </li>
+  );
+};
+
 interface ModalBodyProps {
   currentPlayer: PlayerId;
   missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;
-  // onRemove: (id: number) => void;
+  onRemove: (id: number) => void;
 }
 
 function ModalBody({
@@ -54,12 +150,15 @@ function ModalBody({
   missions,
   onClose,
   onSubmit,
+  onRemove,
 }: ModalBodyProps) {
   const [title, setTitle] = useState("");
   const [hint, setHint] = useState("");
   const [reward, setReward] = useState<Reward>(2);
 
   const [touched, setTouched] = useState(false);
+
+  const [confirmingId, setConfirmingId] = useState<number | null>(null);
 
   const heading = useId();
   const sentHeading = useId();
@@ -85,6 +184,11 @@ function ModalBody({
       reward,
     });
     onClose();
+  }
+
+  function handleConfirmRemove(id: number) {
+    onRemove(id);
+    setConfirmingId(null);
   }
 
   return (
@@ -200,7 +304,18 @@ function ModalBody({
                   Nenhuma missão enviada
                 </p>
               ) : (
-                <p>testes</p>
+                <ul className="space-y-2">
+                  {sent.map((m) => (
+                    <SentRow
+                      key={m.id}
+                      mission={m}
+                      confirming={confirmingId === m.id}
+                      onAskRemove={setConfirmingId}
+                      onCancel={() => setConfirmingId(null)}
+                      onConfirm={handleConfirmRemove}
+                    />
+                  ))}
+                </ul>
               )}
             </section>
           </div>
