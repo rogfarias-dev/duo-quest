@@ -1,14 +1,16 @@
-import type { Mission } from "../types";
+import type { Mission, PlayerId, PlayerProfile } from "../types";
 import { MissionCard } from "./MissionCard";
 
 interface MissionListProps {
   missions: Mission[];
+  players: Record<PlayerId, PlayerProfile>;
   onSelect: (id: number) => void;
   emptyText?: string;
 }
 
 export function MissionList({
   missions,
+  players,
   onSelect,
   emptyText = "Nenhuma missão por enquanto.",
 }: MissionListProps) {
@@ -22,8 +24,13 @@ export function MissionList({
 
   return (
     <ul className="space-y-3">
-      {missions.map((m) => (
-        <MissionCard key={m.id} mission={m} onSelect={onSelect} />
+      {missions.map((mission) => (
+        <MissionCard
+          key={mission.id}
+          mission={mission}
+          players={players}
+          onSelect={onSelect}
+        />
       ))}
     </ul>
   );

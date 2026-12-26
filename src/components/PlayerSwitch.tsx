@@ -1,28 +1,40 @@
-import type { PlayerId } from '../types'
-import { PLAYERS } from '../data/players'
+import type { PlayerId, PlayerProfile } from "../types";
+import { PLAYER_STYLE } from "../data/players";
 
 interface PlayerSwitchProps {
-	current: PlayerId;
-	onChange: (player: PlayerId) => void;
+  current: PlayerId;
+  players: Record<PlayerId, PlayerProfile>;
+  onChange: (player: PlayerId) => void;
 }
 
-const IDS: PlayerId[] = ['a', 'b'];
+const IDS: PlayerId[] = ["a", "b"];
 
-export function PlayerSwitch({ current, onChange }: PlayerSwitchProps) {
-	return (
-		<div className="bg-painel mb-4 grid grid-cols-2 gap-1 p-1" role="group" aria-label="Quem está usando">
-			{IDS.map((id) => (
-				<button
-					key={id}
-					onClick={() => onChange(id)}
-					aria-pressed={current === id}
-					className={`font-titulo py-2 font-bold uppercase ${
-						current === id ? 'bg-rosa text-painel' : 'text-texto-apagado'
-					}`}
-				>
-				Sou {PLAYERS[id].name.toLowerCase()}
-				</button>
-			))}
-		</div>
-	)
+export function PlayerSwitch({ current, players, onChange }: PlayerSwitchProps) {
+  return (
+    <div
+      className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-painel p-1"
+      role="group"
+      aria-label="Alternar a perspectiva do casal"
+    >
+      {IDS.map((id) => {
+        const player = players[id];
+        const style = PLAYER_STYLE[player.color];
+        const selected = current === id;
+
+        return (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onChange(id)}
+            aria-pressed={selected}
+            className={`font-titulo rounded-lg py-2 font-bold uppercase ${
+              selected ? `${style.bg} text-painel` : "text-texto-apagado"
+            }`}
+          >
+            Sou {player.name}
+          </button>
+        );
+      })}
+    </div>
+  );
 }

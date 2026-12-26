@@ -1,14 +1,13 @@
-import { useOutletContext } from "react-router";
-import type { PlayerId } from "../types";
-import type { useMissions } from "./useMissions";
+import { useContext } from "react";
+import { AppContext } from "../contexts/AppContext";
 
-// lê o tipo que useMissions devolve
-export type AppContext = ReturnType<typeof useMissions> & {
-  currentPlayer: PlayerId;
-  setCurrentPlayer: (player: PlayerId) => void;
-};
-
-// diz ao ts qual o formato
+/** Acessa o estado compartilhado do Duo Quest em qualquer rota. */
 export function useApp() {
-  return useOutletContext<AppContext>();
+  const context = useContext(AppContext);
+
+  if (!context) {
+    throw new Error("useApp deve ser utilizado dentro de AppProvider.");
+  }
+
+  return context;
 }

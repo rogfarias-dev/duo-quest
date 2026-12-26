@@ -1,7 +1,7 @@
 import { useId, useRef, useState, type SubmitEvent } from "react";
-import type { Mission, MissionStatus, NewMission, PlayerId } from "../types";
+import type { Mission, MissionStatus, NewMission, PlayerId, PlayerProfile } from "../types";
 import ScreenBackground from "./ScreenBackground";
-import { PLAYERS, PLAYER_STYLE, otherPlayer } from "../data/players";
+import { PLAYER_STYLE, otherPlayer } from "../data/players";
 import { Button } from "./Button";
 
 const REWARDS = [1, 2, 3] as const;
@@ -139,6 +139,7 @@ const SentRow = ({
 
 interface ModalBodyProps {
   currentPlayer: PlayerId;
+  players: Record<PlayerId, PlayerProfile>;
   missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;
@@ -147,6 +148,7 @@ interface ModalBodyProps {
 
 function ModalBody({
   currentPlayer,
+  players,
   missions,
   onClose,
   onSubmit,
@@ -168,7 +170,7 @@ function ModalBody({
   const canSend = title.trim().length > 0;
   const showError = !canSend && touched;
 
-  const receiver = PLAYERS[otherPlayer(currentPlayer)].name;
+  const receiver = players[otherPlayer(currentPlayer)].name;
 
   const sent = missions.filter((m) => m.from === currentPlayer);
 
@@ -230,7 +232,7 @@ function ModalBody({
 
           <div className="flex-1 space-y-6 px-6 pt-6 pb-6">
             <section
-              className={`rounded-xl border-t-[3px] bg-painel/85 p-4 ${PLAYER_STYLE[currentPlayer].border}`}
+              className={`rounded-xl border-t-[3px] bg-painel/85 p-4 ${PLAYER_STYLE[players[currentPlayer].color].border}`}
             >
               {/* mission title */}
               <label
@@ -328,6 +330,7 @@ function ModalBody({
 interface NewMissionModalProps {
   open: boolean;
   currentPlayer: PlayerId;
+  players: Record<PlayerId, PlayerProfile>;
   missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;

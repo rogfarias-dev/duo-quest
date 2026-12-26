@@ -1,15 +1,17 @@
+import { PLAYER_STYLE } from "../data/players";
 import { useApp } from "../hooks/useApp";
-import { PLAYERS } from "../data/players";
 
 const ShopView = () => {
-  const { currentPlayer, heartsOf } = useApp();
+  const { currentPlayer, heartsOf, players } = useApp();
+  const player = players[currentPlayer];
+  const playerStyle = PLAYER_STYLE[player.color];
 
   return (
     <main className="px-5 pt-10 text-white">
       <h1 className="font-titulo text-3xl font-bold uppercase">Loja</h1>
       <p className="mt-2 text-texto-suave">
-        Corações de {PLAYERS[currentPlayer].name}:{" "}
-        <strong className="text-rosa">{heartsOf(currentPlayer)} ♥</strong>
+        Corações de {player.name}: {" "}
+        <strong className={playerStyle.text}>{heartsOf(currentPlayer)} ♥</strong>
       </p>
       <p className="mt-6 text-sm text-texto-apagado">Em construção</p>
     </main>

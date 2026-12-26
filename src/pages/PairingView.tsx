@@ -1,10 +1,10 @@
 import { useState } from "react";
 import type { SubmitEvent } from "react";
 import { useNavigate } from "react-router";
+import { useApp } from "../hooks/useApp";
+import type { PlayerColor } from "../types";
 
 type Step = "perfil" | "parear";
-type PlayerColor = "rosa" | "azul";
-
 const COLOR_OPTIONS: Record<
   PlayerColor,
   { label: string; bg: string; text: string }
@@ -120,15 +120,14 @@ const ProfileStep = ({
 
 interface PairingStepProps {
   name: string;
+  onComplete: () => void;
 }
 
-const PairingStep = ({ name }: PairingStepProps) => {
+const PairingStep = ({ name, onComplete }: PairingStepProps) => {
   const [inviteCode, setInviteCode] = useState<string | null>(null);
   const [joinCode, setJoinCode] = useState("");
 
   const canJoin = joinCode.replace("-", "").length >= 6;
-  const navigate = useNavigate();
-
   return (
     <div className="flex flex-col gap-4">
       <p className="text-center text-texto-suave">
@@ -172,6 +171,13 @@ const PairingStep = ({ name }: PairingStepProps) => {
             >
               Compartilhar código
             </button>
+            <button
+              type="button"
+              onClick={onComplete}
+              className="font-titulo mt-2 w-full rounded-xl border border-rosa/60 py-3 text-base font-bold tracking-wide text-rosa uppercase active:scale-95"
+            >
+              Ir para missões
+            </button>
           </>
         )}
       </section>
@@ -202,7 +208,7 @@ const PairingStep = ({ name }: PairingStepProps) => {
         <button
           type="button"
           disabled={!canJoin}
-          onClick={() => navigate("/missoes")}
+          onClick={onComplete}
           className="font-titulo mt-3 w-full rounded-xl bg-mapa-rio py-3 text-lg font-bold tracking-wide text-painel uppercase active:scale-95 disabled:opacity-40 disabled:active:scale-100"
         >
           Entrar
@@ -215,11 +221,17 @@ const PairingStep = ({ name }: PairingStepProps) => {
 // ---------------------------
 
 export const PairingView = () => {
+  const { profile, saveProfile } = useApp();
   const [step, setStep] = useState<Step>("perfil");
-  const [name, setName] = useState("");
-  const [color, setColor] = useState<PlayerColor>("rosa");
+  const [name, setName] = useState(() => profile?.name ?? "");
+  const [color, setColor] = useState<PlayerColor>(() => profile?.color ?? "rosa");
 
   const navigate = useNavigate();
+
+  function handleProfileConfirm() {
+    saveProfile({ name: name.trim(), color });
+    setStep("parear");
+  }
 
   return (
     <main className="relative flex min-h-full flex-col bg-[url('/login-bg.png')] bg-cover bg-top bg-no-repeat">
@@ -250,10 +262,13 @@ export const PairingView = () => {
             color={color}
             onNameChange={setName}
             onColorChange={setColor}
-            onConfirm={() => setStep("parear")}
+            onConfirm={handleProfileConfirm}
           />
         ) : (
-          <PairingStep name={name.trim()} />
+          <PairingStep
+            name={name.trim()}
+            onComplete={() => navigate("/missoes")}
+          />
         )}
       </div>
     </main>
