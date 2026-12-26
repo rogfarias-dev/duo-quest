@@ -31,12 +31,12 @@ const ITEMS: NavItem[] = [
     ),
   },
   {
-    to: "/loja",
-    label: "Loja",
+    to: "/recompensas",
+    label: "Recompensas",
     icon: (
       <svg {...ICON_PROPS}>
-        <path d="M5 8h14l-1 12H6L5 8z" />
-        <path d="M9 8V6a3 3 0 016 0v2" />
+        <path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14" />
+        <path d="M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z" />
       </svg>
     ),
   },
@@ -67,8 +67,8 @@ export function BottomNav() {
                 `flex flex-col items-center gap-1 py-2.5 text-[11px] active:scale-95 ${isActive ? "font-bold text-rosa" : "font-medium text-texto-apagado"}`
               }
             >
-              {i.label}
               {i.icon}
+              {i.label}
             </NavLink>
           </li>
         ))}

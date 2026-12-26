@@ -6,7 +6,7 @@ import { AppLayout } from "./components/AppLayout";
 import { LoginView } from "./pages/LoginView";
 import { PairingView } from "./pages/PairingView";
 import { MissionsView } from "./pages/MissionsView";
-import ShopView from "./pages/ShopView";
+import RewardsView from "./pages/RewardsView";
 import ProfileView from "./pages/ProfileView";
 
 function ProfileRequired() {
@@ -25,7 +25,8 @@ const App = () => {
           <Route element={<ProfileRequired />}>
             <Route element={<AppLayout />}>
               <Route path="/missoes" element={<MissionsView />} />
-              <Route path="/loja" element={<ShopView />} />
+              <Route path="/recompensas" element={<RewardsView />} />
+              <Route path="/loja" element={<Navigate to="/recompensas" replace />} />
               <Route path="/perfil" element={<ProfileView />} />
             </Route>
           </Route>

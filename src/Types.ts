@@ -27,3 +27,32 @@ export interface Mission {
 }
 
 export type NewMission = Pick<Mission, "title" | "hint" | "hearts">;
+
+
+/** Prêmio oferecido por um dos participantes do casal. */
+export interface Reward {
+  id: number;
+  title: string;
+  cost: number;
+  offeredBy: PlayerId;
+  active: boolean;
+  createdAt: string;
+}
+
+export interface NewReward {
+  title: string;
+  cost: number;
+}
+
+export type RedemptionStatus = "pendente" | "entregue";
+
+/** O custo pago fica congelado no resgate, mesmo que o prêmio mude depois. */
+export interface Redemption {
+  id: number;
+  rewardId: number;
+  redeemedBy: PlayerId;
+  costPaid: number;
+  status: RedemptionStatus;
+  createdAt: string;
+  deliveredAt: string | null;
+}

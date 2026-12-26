@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { getPlayersForProfile } from "../data/players";
 import { useMissions } from "../hooks/useMissions";
+import { useRewards } from "../hooks/useRewards";
 import type { PlayerId, PlayerColor, Profile } from "../types";
 import { AppContext } from "./AppContext";
 
@@ -47,6 +48,7 @@ export function AppProvider({ children }: AppProviderProps) {
   const [profile, setProfile] = useState<Profile | null>(readStoredProfile);
   const [currentPlayer, setCurrentPlayer] = useState<PlayerId>("a");
   const missionsApi = useMissions();
+  const rewardsApi = useRewards(missionsApi.heartsOf);
 
   const players = useMemo(() => getPlayersForProfile(profile), [profile]);
 
@@ -75,13 +77,14 @@ export function AppProvider({ children }: AppProviderProps) {
   const contextValue = useMemo(
     () => ({
       ...missionsApi,
+      ...rewardsApi,
       profile,
       players,
       currentPlayer,
       setCurrentPlayer,
       saveProfile,
     }),
-    [missionsApi, profile, players, currentPlayer, saveProfile],
+    [missionsApi, rewardsApi, profile, players, currentPlayer, saveProfile],
   );
 
   return (
