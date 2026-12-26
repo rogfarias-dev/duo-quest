@@ -1,4 +1,4 @@
-import type { Mission } from '../Types.ts';
+import type { Mission } from '../types';
 
 export const MOCK_MISSIONS: Mission[] = [
 	{ id: 1, title: 'Leve um docinho pra mim', hint: 'Açaí com nutella, por favor!', reward: 3, status: 'aberta', from: 'a' },

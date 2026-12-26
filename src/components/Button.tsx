@@ -29,7 +29,7 @@ export function Button({
   return (
     <button
       type="button"
-      className={`font-titulo px-3 py-1 text-sm font-bold uppercase ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`}
+      className={`font-titulo font-bold uppercase ${SIZE_CLASSES[size]} ${VARIANT_CLASSES[variant]} ${className}`}
       {...rest}
     />
   );

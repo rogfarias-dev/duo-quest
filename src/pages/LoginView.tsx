@@ -17,14 +17,12 @@ export function LoginView() {
       </div>
 
       <div className="relative z-10 space-y-3 px-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <Link to='/comecar' className='block w-full py-1'>
-			<button
-			  type="button"
-			  className="w-full rounded-md bg-rosa/90 py-6 font-bold text-xs tracking-wide text-painel uppercase shadow-[0_0_20px_rgba(240,111,176,0.5)] active:scale-95"
-			>
-			  Entrar
-			</button>
-		</Link>
+        <Link
+          to="/comecar"
+          className="block w-full rounded-md bg-rosa/90 py-6 text-center text-xs font-bold tracking-wide text-painel uppercase shadow-[0_0_20px_rgba(240,111,176,0.5)] active:scale-95"
+        >
+          Começar
+        </Link>
       </div>
     </main>
   )

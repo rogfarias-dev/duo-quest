@@ -29,7 +29,7 @@ const STATUS_STYLE: Record<
 };
 
 const INPUT_CLASSES =
-  "mt-2 w-full rounded-lg border bg-painel-input px-4 py-3 text-white placeholder:text-texto-apagado-60";
+  "mt-2 w-full rounded-lg border bg-painel-input px-4 py-3 text-white placeholder:text-texto-apagado/60";
 
 interface RewardPickerProps {
   value: Reward;
@@ -51,7 +51,7 @@ function RewardPicker({ value, onChange }: RewardPickerProps) {
             type="button"
             role="radio"
             aria-checked={selected}
-            aria-label={`${n} ${n}> 1 ? 'corações' : 'coração'`}
+            aria-label={`${n} ${n > 1 ? "corações" : "coração"}`}
             onClick={() => onChange(n)}
             className={`flex h-16 items-center justify-center rounded-xl border-2 border-rosa text-2xl active:scale-95 ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
           >
@@ -63,7 +63,7 @@ function RewardPicker({ value, onChange }: RewardPickerProps) {
   );
 }
 
-interface sentRowProps {
+interface SentRowProps {
   mission: Mission;
   confirming: boolean;
   onAskRemove: (id: number) => void;
@@ -77,7 +77,7 @@ const SentRow = ({
   onAskRemove,
   onCancel,
   onConfirm,
-}: sentRowProps) => {
+}: SentRowProps) => {
   const status = STATUS_STYLE[mission.status];
   const canRemove = mission.status !== "aprovada";
 
@@ -96,9 +96,9 @@ const SentRow = ({
   }
 
   return (
-    <li className="flex item-stretch gap-2">
+    <li className="flex items-stretch gap-2">
       <div
-        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border-1-4 bg-painel/85 px-3 py-2.5 ${status.border}`}
+        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border-l-4 bg-painel/85 px-3 py-2.5 ${status.border}`}
       >
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-white">
@@ -180,7 +180,7 @@ function ModalBody({
     }
     onSubmit({
       title: title.trim(),
-      hint: hint.trim() || "Sem dica, boa sorte!",
+      hint: hint.trim() || "Sem dica. Boa sorte!",
       reward,
     });
     onClose();

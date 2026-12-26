@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { Button } from './Button'
 import type { NewMission } from '../types'
 
@@ -16,7 +16,7 @@ export function MissionForm({ receiverName, onSubmit }: MissionFormProps) {
 	const [reward, setReward] = useState(2)
 	const [showError, setShowError] = useState(false)
 	
-	function handleSubmit(e: FormEvent<HTMLFormElement>) {
+	function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
 		e.preventDefault();
 		
 		if(!title.trim()) {
@@ -24,7 +24,7 @@ export function MissionForm({ receiverName, onSubmit }: MissionFormProps) {
 			return;
 		}
 		
-		onSubmit({ title: title.trim(), hint: hint.trim() || "Sem dica, boa sorte!", reward })
+		onSubmit({ title: title.trim(), hint: hint.trim() || "Sem dica. Boa sorte!", reward })
 		
 		setTitle('')
 		setHint('')
@@ -56,17 +56,16 @@ export function MissionForm({ receiverName, onSubmit }: MissionFormProps) {
 				className={INPUT_CLASSES}
 			/>
 			
-			<label htmlFor="reward" className="mt-3 block text-sm">Recompensas</label>
+			<label htmlFor="reward" className="mt-3 block text-sm">Valor</label>
 			<select
 				id="reward"
 				value={reward}
-				onChange={(e) => setReward(number(e.target.value))}
+				onChange={(e) => setReward(Number(e.currentTarget.value))}
 				className={INPUT_CLASSES}
 			>
 				<option value={1}>1 ♥ (fácil)</option>
 				<option value={2}>2 ♥ (média)</option>
 				<option value={3}>3 ♥ (difícil)</option>
-				<option value={4}>4 ♥ (épica)</option>
 			</select>
 			
 			<Button type="submit" className="mt-4 w-full py-2 text-lg">Enviar para {receiverName}</Button>

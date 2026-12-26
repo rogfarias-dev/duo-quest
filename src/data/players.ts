@@ -1,4 +1,4 @@
-import type { PlayerId } from "../Types.ts";
+import type { PlayerId } from "../types";
 
 export const PLAYERS: Record<PlayerId, { name: string }> = {
   a: { name: "Ela" },
