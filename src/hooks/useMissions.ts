@@ -7,11 +7,12 @@ function isMissionHearts(value: number): value is MissionHearts {
   return value === 1 || value === 2 || value === 3;
 }
 
-export function useMissions() {
-  const [missions, setMissions] = useState<Mission[]>(MOCK_MISSIONS);
-  // IDs locais começam depois dos mocks e não dependem do relógio do aparelho.
+export function useMissions(includeMockData = true) {
+  const initialMissions = includeMockData ? MOCK_MISSIONS : [];
+  const [missions, setMissions] = useState<Mission[]>(initialMissions);
+  // IDs locais começam depois dos mocks ou em 1 quando o casal inicia vazio.
   const nextId = useRef(
-    Math.max(0, ...MOCK_MISSIONS.map((mission) => mission.id)) + 1,
+    Math.max(0, ...initialMissions.map((mission) => mission.id)) + 1,
   );
 
   function addMission(data: NewMission, from: PlayerId) {

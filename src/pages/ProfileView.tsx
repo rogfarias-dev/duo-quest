@@ -5,7 +5,6 @@ import { PlayerSwitch } from "../components/PlayerSwitch";
 import { ProfileEditModal } from "../components/ProfileEditModal";
 import { PLAYER_STYLE, otherPlayer } from "../data/players";
 import { useApp } from "../hooks/useApp";
-import type { PlayerId } from "../types";
 import ScreenBackground from "../components/ScreenBackground";
 import PageHeader from "../components/PageHeader";
 
@@ -38,7 +37,7 @@ function getLevel(completedMissions: number) {
   return { ...level, progress, nextName: LEVELS[safeIndex + 1]?.name ?? null };
 }
 
-type ConfirmationAction = "leave" | "delete" | null;
+type ConfirmationAction = "leave" | "changePartner" | "delete" | null;
 
 const ProfileView = () => {
   const {
@@ -52,27 +51,30 @@ const ProfileView = () => {
     isPaired,
     saveProfile,
     leaveCouple,
+    changePartner,
     deleteMyData,
   } = useApp();
   const [editOpen, setEditOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<ConfirmationAction>(null);
   const navigate = useNavigate();
 
-  const accountPlayer: PlayerId = "a";
-  const partner = players[otherPlayer(accountPlayer)];
-  const style = PLAYER_STYLE[profile?.color ?? "rosa"];
+  // A perspectiva de teste deve alterar todo o perfil exibido, não só as missões.
+  const isOwnPerspective = currentPlayer === "a";
+  const activeProfile = players[currentPlayer];
+  const partner = players[otherPlayer(currentPlayer)];
+  const style = PLAYER_STYLE[activeProfile.color];
 
   const completedMissions = useMemo(
     () => missions.filter(
       (mission) =>
         mission.status === "aprovada" &&
-        otherPlayer(mission.from) === accountPlayer,
+        otherPlayer(mission.from) === currentPlayer,
     ).length,
-    [missions],
+    [missions, currentPlayer],
   );
   const level = getLevel(completedMissions);
-  const earnedHearts = heartsOf(accountPlayer);
-  const spentHearts = spentOf(accountPlayer);
+  const earnedHearts = heartsOf(currentPlayer);
+  const spentHearts = spentOf(currentPlayer);
 
   if (!profile) {
     return (
@@ -99,22 +101,27 @@ const ProfileView = () => {
               aria-hidden="true"
               className={`font-titulo grid h-16 w-16 shrink-0 place-items-center rounded-xl text-2xl font-bold text-painel ${style.bg}`}
             >
-              {profile.name[0]?.toLocaleUpperCase("pt-BR") ?? "?"}
+              {activeProfile.name[0]?.toLocaleUpperCase("pt-BR") ?? "?"}
             </span>
             <div className="min-w-0 flex-1">
               <h2 className="font-titulo truncate text-xl font-bold uppercase">
-                {profile.name}
+                {activeProfile.name}
               </h2>
               <p className={`text-sm ${style.text}`}>
-                {profile.color === "rosa" ? "Rosa" : "Azul"}
+                {activeProfile.color === "rosa" ? "Rosa" : "Azul"}
               </p>
               <p className="mt-1 text-xs text-texto-apagado">
                 {isPaired ? `Casal com ${partner.name}` : "Você não está em um casal"}
               </p>
+              {!isOwnPerspective && (
+                <p className="mt-1 text-[10px] font-bold tracking-wide text-texto-apagado uppercase">
+                  Perfil de demonstração · somente leitura
+                </p>
+              )}
             </div>
           </section>
 
-          <section className="rounded-xl border-t-[3px] border-rosa bg-painel/85 p-4">
+          <section className={`rounded-xl border-t-[3px] bg-painel/85 p-4 ${style.border}`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold tracking-widest text-texto-apagado uppercase">
@@ -124,13 +131,13 @@ const ProfileView = () => {
                   {level.name}
                 </h2>
               </div>
-              <span className="grid h-10 w-10 place-items-center rounded-lg bg-rosa text-xl text-painel" aria-hidden="true">
+              <span className={`grid h-10 w-10 place-items-center rounded-lg text-xl text-painel ${style.bg}`} aria-hidden="true">
                 ★
               </span>
             </div>
             <div className="mt-4 h-3 overflow-hidden rounded-full bg-painel-input" aria-label={`Progresso do nível: ${Math.round(level.progress)}%`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress)}>
               <div
-                className="h-full rounded-full bg-rosa transition-[width] duration-300 motion-reduce:transition-none"
+                className={`h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none ${style.bg}`}
                 style={{ width: `${level.progress}%` }}
               />
             </div>
@@ -151,7 +158,43 @@ const ProfileView = () => {
           </section>
 
           <section className="overflow-hidden rounded-xl border border-white/10 bg-painel/85">
-            <ProfileAction onClick={() => setEditOpen(true)} title="Editar nome e cor" description="Atualize sua identificação no casal" />
+            {isOwnPerspective ? (
+              <>
+                <ProfileAction onClick={() => setEditOpen(true)} title="Editar nome e cor" description="Atualize sua identificação no casal" />
+                <div className="flex items-center justify-between border-t border-white/10 px-4 py-4 opacity-60">
+                  <span>
+                    <span className="block font-titulo font-bold text-white uppercase">Guardar minha conta</span>
+                    <span className="block text-xs text-texto-apagado">Proteção de conta em desenvolvimento</span>
+                  </span>
+                  <span className="rounded-md bg-painel-input px-2 py-1 text-[10px] font-bold text-texto-apagado uppercase">Em breve</span>
+                </div>
+                {isPaired && (
+                  <ProfileAction
+                    title="Alterar parceiro(a)"
+                    description="Encerrar este vínculo e conectar outra pessoa"
+                    onClick={() => setConfirmation("changePartner")}
+                  />
+                )}
+                <ProfileAction
+                  title="Sair do casal"
+                  description="Desfazer o pareamento sem apagar o histórico"
+                  onClick={() => setConfirmation("leave")}
+                />
+                <ProfileAction
+                  title="Apagar meus dados"
+                  description="Remover perfil e dados locais deste protótipo"
+                  onClick={() => setConfirmation("delete")}
+                  danger
+                />
+              </>
+            ) : (
+              <div className="border-t border-white/10 px-4 py-4">
+                <p className="font-titulo font-bold text-white uppercase">Perfil do parceiro(a)</p>
+                <p className="mt-1 text-xs leading-relaxed text-texto-apagado">
+                  Esta é uma visualização de demonstração para testar o outro lado do casal. A edição de perfil e as ações de conta ficam disponíveis somente no perfil cadastrado neste aparelho.
+                </p>
+              </div>
+            )}
             <Link
               to="/ajustes"
               className="flex items-center justify-between border-t border-white/10 px-4 py-4 active:bg-white/5"
@@ -162,24 +205,6 @@ const ProfileView = () => {
               </span>
               <span className="text-xl text-texto-apagado" aria-hidden="true">›</span>
             </Link>
-            <div className="flex items-center justify-between border-t border-white/10 px-4 py-4 opacity-60">
-              <span>
-                <span className="block font-titulo font-bold text-white uppercase">Guardar minha conta</span>
-                <span className="block text-xs text-texto-apagado">Proteção de conta em desenvolvimento</span>
-              </span>
-              <span className="rounded-md bg-painel-input px-2 py-1 text-[10px] font-bold text-texto-apagado uppercase">Em breve</span>
-            </div>
-            <ProfileAction
-              title="Sair do casal"
-              description="Desfazer o pareamento sem apagar o histórico"
-              onClick={() => setConfirmation("leave")}
-            />
-            <ProfileAction
-              title="Apagar meus dados"
-              description="Remover perfil e dados locais deste protótipo"
-              onClick={() => setConfirmation("delete")}
-              danger
-            />
           </section>
 
           <section className="pt-2">
@@ -199,14 +224,14 @@ const ProfileView = () => {
       </ScreenBackground>
 
       <ProfileEditModal
-        open={editOpen}
+        open={editOpen && isOwnPerspective}
         profile={profile}
         onClose={() => setEditOpen(false)}
         onSave={saveProfile}
       />
 
       <ConfirmationDialog
-        open={confirmation === "leave"}
+        open={isOwnPerspective && confirmation === "leave"}
         title="Sair do casal?"
         description="Seu perfil continuará salvo e os dados em memória desta sessão não serão apagados. Como ainda não há backend, o histórico não é sincronizado nem transferido para outro aparelho; isso será garantido pelo Supabase no pareamento real."
         confirmLabel="Sair do casal"
@@ -219,7 +244,21 @@ const ProfileView = () => {
       />
 
       <ConfirmationDialog
-        open={confirmation === "delete"}
+        open={isOwnPerspective && confirmation === "changePartner"}
+        title="Alterar parceiro(a)?"
+        description="Seu perfil e suas preferências continuarão salvos. Para este protótipo local, as missões, recompensas e resgates do casal atual serão limpos antes de iniciar um novo pareamento, evitando que dados de uma relação sejam exibidos para outra. Na versão Supabase, o histórico continuará vinculado ao casal anterior e o novo vínculo terá seus próprios dados."
+        confirmLabel="Conectar outra pessoa"
+        danger
+        onClose={() => setConfirmation(null)}
+        onConfirm={() => {
+          changePartner();
+          setConfirmation(null);
+          navigate("/comecar");
+        }}
+      />
+
+      <ConfirmationDialog
+        open={isOwnPerspective && confirmation === "delete"}
         title="Apagar meus dados?"
         description="Esta ação remove seu perfil e os registros em memória deste protótipo neste aparelho, além de restaurar as preferências locais ao padrão. Como os exemplos atuais não são persistidos no banco, os dados de demonstração iniciais poderão reaparecer ao recarregar o app."
         confirmLabel="Apagar dados"

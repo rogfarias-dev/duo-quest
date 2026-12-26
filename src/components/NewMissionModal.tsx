@@ -365,6 +365,19 @@ function ModalBody({
               )}
             </section>
           </div>
+
+          {/* O CTA fica no rodapé do modal e acompanha a rolagem do formulário. */}
+          <footer className="sticky bottom-0 z-10 border-t border-white/10 bg-painel/95 px-6 py-4 backdrop-blur">
+            <button
+              type="submit"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-rosa px-6 py-4 font-titulo text-base font-bold tracking-wide text-painel uppercase shadow-[0_0_20px_rgba(240,111,176,0.35)] active:scale-[0.99]"
+            >
+              Enviar missão
+            </button>
+            <p className="mt-2 text-center text-xs text-texto-apagado">
+              Sua missão será enviada para {receiver}.
+            </p>
+          </footer>
         </form>
       </ScreenBackground>
     </div>

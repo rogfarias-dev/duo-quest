@@ -26,15 +26,19 @@ function isValidReward(data: NewReward): boolean {
  * Estado local de prêmios e resgates.
  * O hook recebe os corações ganhos pelas missões; saldo e gastos são derivados.
  */
-export function useRewards(heartsOf: (player: PlayerId) => number) {
-  const [rewards, setRewards] = useState<Reward[]>(MOCK_REWARDS);
+export function useRewards(
+  heartsOf: (player: PlayerId) => number,
+  includeMockData = true,
+) {
+  const initialRewards = includeMockData ? MOCK_REWARDS : [];
+  const [rewards, setRewards] = useState<Reward[]>(initialRewards);
   const [redemptions, setRedemptions] = useState<Redemption[]>([]);
 
   // As refs permitem validar operações sequenciais antes do próximo render.
-  const rewardsRef = useRef<Reward[]>(MOCK_REWARDS);
+  const rewardsRef = useRef<Reward[]>(initialRewards);
   const redemptionsRef = useRef<Redemption[]>([]);
   const nextRewardId = useRef(
-    Math.max(0, ...MOCK_REWARDS.map((reward) => reward.id)) + 1,
+    Math.max(0, ...initialRewards.map((reward) => reward.id)) + 1,
   );
   const nextRedemptionId = useRef(1);
 

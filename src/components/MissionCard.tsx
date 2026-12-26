@@ -17,25 +17,30 @@ export function MissionCard({ mission, players, onSelect }: MissionCardProps) {
         type="button"
         onClick={() => onSelect(mission.id)}
         aria-haspopup="dialog"
-        className={`block w-full rounded-xl border-t-[3px] bg-painel/85 p-3 text-left text-white active:scale-[0.99] ${style.border}`}
+        className={`flex w-full items-center gap-3 rounded-xl border-t-[3px] bg-painel/85 p-3 text-left text-white transition-transform active:scale-[0.99] ${style.border}`}
       >
-        <span className="flex items-center gap-3">
-          <span
-            aria-hidden="true"
-            className={`font-titulo grid h-10 w-10 shrink-0 place-items-center text-xl font-bold text-painel ${style.bg}`}
-          >
-            {sender.name[0]?.toLocaleUpperCase("pt-BR") ?? "?"}
-          </span>
+        <span
+          aria-hidden="true"
+          className={`font-titulo grid h-12 w-12 shrink-0 place-items-center rounded-lg text-xl font-bold text-painel ${style.bg}`}
+        >
+          {sender.name[0]?.toLocaleUpperCase("pt-BR") ?? "?"}
+        </span>
 
-          <span className="font-titulo block text-lg leading-tight font-bold uppercase">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-titulo text-base leading-tight font-bold uppercase">
             {mission.title}
           </span>
+          <span className="mt-0.5 block text-xs text-texto-apagado">
+            A {sender.name} vai gostar disso
+          </span>
+          <span className="mt-1 block text-sm text-texto-suave">
+            {mission.hint}
+          </span>
         </span>
-        <span className="mt-2 block text-sm">
-          <span className={style.text}>+{mission.hearts} ♥</span>{" "}
-          <span className="text-texto-suave">A {sender.name} vai gostar disso</span>
+
+        <span className={`shrink-0 font-titulo text-lg font-bold ${style.text}`}>
+          +{mission.hearts} ♥
         </span>
-        <span className="block text-sm text-texto-suave">{mission.hint}</span>
       </button>
     </li>
   );

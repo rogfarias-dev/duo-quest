@@ -24,10 +24,11 @@ function SettingSwitch({ label, description, checked, onChange }: SettingSwitchP
         aria-label={label}
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors motion-reduce:transition-none ${checked ? "bg-rosa" : "bg-painel-input"}`}
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center overflow-hidden rounded-full p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none ${checked ? "bg-rosa" : "bg-painel-input"}`}
       >
         <span
-          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none ${checked ? "translate-x-6" : "translate-x-1"}`}
+          aria-hidden="true"
+          className={`pointer-events-none absolute left-1 top-1 block h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none ${checked ? "translate-x-5" : "translate-x-0"}`}
         />
       </button>
     </div>

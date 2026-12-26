@@ -14,6 +14,7 @@ export interface AppContextValue
   isPaired: boolean;
   completePairing: () => void;
   leaveCouple: () => void;
+  changePartner: () => void;
   deleteMyData: () => void;
   settings: AppSettings;
   setSettings: Dispatch<SetStateAction<AppSettings>>;
