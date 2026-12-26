@@ -31,6 +31,9 @@ export const MissionsView = () => {
     heartsOf,
     players,
     currentPlayer,
+    settings,
+    playMissionCompletionFeedback,
+    notifyNewMission,
   } = useApp();
 
   const selectedMission = missions.find((mission) => mission.id === selectId) ?? null;
@@ -69,7 +72,10 @@ export const MissionsView = () => {
         currentPlayer={currentPlayer}
         players={players}
         onClose={() => setSelectId(null)}
-        onSubmit={(id) => markMissionDone(id, currentPlayer)}
+        onSubmit={(id) => {
+          markMissionDone(id, currentPlayer);
+          playMissionCompletionFeedback();
+        }}
         onApprove={(id) => approveMission(id, currentPlayer)}
         onRedo={(id) => redoMission(id, currentPlayer)}
         onRemove={(id) => removeMission(id, currentPlayer)}
@@ -80,9 +86,14 @@ export const MissionsView = () => {
         missions={missions}
         currentPlayer={currentPlayer}
         players={players}
+        initialHearts={settings.defaultMissionHearts}
         onClose={() => setNewOpen(false)}
         onSubmit={(data) => {
           addMission(data, currentPlayer);
+          // No protótipo local, o lado B representa a missão recebida pelo perfil A.
+          if (currentPlayer === "b") {
+            notifyNewMission(data.title, players[currentPlayer].name);
+          }
           setFilter("aberta");
         }}
         onRemove={(id) => removeMission(id, currentPlayer)}

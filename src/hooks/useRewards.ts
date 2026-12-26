@@ -139,6 +139,16 @@ export function useRewards(heartsOf: (player: PlayerId) => number) {
     return heartsOf(player) - spentOf(player);
   }
 
+  /** Limpa os registros locais ao apagar os dados da conta de demonstração. */
+  function clearRewards() {
+    rewardsRef.current = [];
+    redemptionsRef.current = [];
+    setRewards([]);
+    setRedemptions([]);
+    nextRewardId.current = 1;
+    nextRedemptionId.current = 1;
+  }
+
   function hasPendingRedemption(rewardId: number): boolean {
     return redemptions.some(
       (redemption) =>
@@ -153,6 +163,7 @@ export function useRewards(heartsOf: (player: PlayerId) => number) {
     removeReward,
     redeemReward,
     deliverRedemption,
+    clearRewards,
     spentOf,
     balanceOf,
     hasPendingRedemption,

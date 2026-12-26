@@ -17,6 +17,13 @@ export type MissionStatus = "aberta" | "em_revisao" | "aprovada";
 /** Valor permitido para uma missão: 1, 2 ou 3 corações. */
 export type MissionHearts = 1 | 2 | 3;
 
+export interface AppSettings {
+  vibrationOnComplete: boolean;
+  soundsEnabled: boolean;
+  missionNotifications: boolean;
+  defaultMissionHearts: MissionHearts;
+}
+
 export interface Mission {
   id: number;
   title: string;

@@ -8,10 +8,11 @@ import { PairingView } from "./pages/PairingView";
 import { MissionsView } from "./pages/MissionsView";
 import RewardsView from "./pages/RewardsView";
 import ProfileView from "./pages/ProfileView";
+import SettingsView from "./pages/SettingsView";
 
 function ProfileRequired() {
-  const { profile } = useApp();
-  return profile ? <Outlet /> : <Navigate to="/comecar" replace />;
+  const { profile, isPaired } = useApp();
+  return profile && isPaired ? <Outlet /> : <Navigate to="/comecar" replace />;
 }
 
 const App = () => {
@@ -28,6 +29,7 @@ const App = () => {
               <Route path="/recompensas" element={<RewardsView />} />
               <Route path="/loja" element={<Navigate to="/recompensas" replace />} />
               <Route path="/perfil" element={<ProfileView />} />
+              <Route path="/ajustes" element={<SettingsView />} />
             </Route>
           </Route>
 

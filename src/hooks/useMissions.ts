@@ -94,6 +94,12 @@ export function useMissions() {
     );
   }
 
+  /** Limpa os registros locais ao apagar os dados da conta de demonstração. */
+  function clearMissions() {
+    setMissions([]);
+    nextId.current = 1;
+  }
+
   // O saldo é sempre derivado das missões aprovadas recebidas pelo jogador.
   function heartsOf(player: PlayerId): number {
     return missions
@@ -112,6 +118,7 @@ export function useMissions() {
     approveMission,
     redoMission,
     removeMission,
+    clearMissions,
     heartsOf,
   };
 }

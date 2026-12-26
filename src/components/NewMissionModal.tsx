@@ -139,6 +139,7 @@ const SentRow = ({
 interface ModalBodyProps {
   currentPlayer: PlayerId;
   players: Record<PlayerId, PlayerProfile>;
+  initialHearts: MissionHearts;
   missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;
@@ -148,6 +149,7 @@ interface ModalBodyProps {
 function ModalBody({
   currentPlayer,
   players,
+  initialHearts,
   missions,
   onClose,
   onSubmit,
@@ -155,7 +157,7 @@ function ModalBody({
 }: ModalBodyProps) {
   const [title, setTitle] = useState("");
   const [hint, setHint] = useState("");
-  const [hearts, setHearts] = useState<MissionHearts>(2);
+  const [hearts, setHearts] = useState<MissionHearts>(initialHearts);
 
   const [touched, setTouched] = useState(false);
 
@@ -373,6 +375,7 @@ interface NewMissionModalProps {
   open: boolean;
   currentPlayer: PlayerId;
   players: Record<PlayerId, PlayerProfile>;
+  initialHearts: MissionHearts;
   missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;
