@@ -1,11 +1,10 @@
-import { useId, useRef, useState, type SubmitEvent } from "react";
-import type { Mission, MissionStatus, NewMission, PlayerId, PlayerProfile } from "../types";
+import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
+import type { Mission, MissionHearts, MissionStatus, NewMission, PlayerId, PlayerProfile } from "../types";
 import ScreenBackground from "./ScreenBackground";
 import { PLAYER_STYLE, otherPlayer } from "../data/players";
 import { Button } from "./Button";
 
-const REWARDS = [1, 2, 3] as const;
-type Reward = (typeof REWARDS)[number];
+const HEART_OPTIONS: MissionHearts[] = [1, 2, 3];
 
 const STATUS_STYLE: Record<
   MissionStatus,
@@ -31,19 +30,19 @@ const STATUS_STYLE: Record<
 const INPUT_CLASSES =
   "mt-2 w-full rounded-lg border bg-painel-input px-4 py-3 text-white placeholder:text-texto-apagado/60";
 
-interface RewardPickerProps {
-  value: Reward;
-  onChange: (reward: Reward) => void;
+interface HeartsPickerProps {
+  value: MissionHearts;
+  onChange: (hearts: MissionHearts) => void;
 }
 
-function RewardPicker({ value, onChange }: RewardPickerProps) {
+function HeartsPicker({ value, onChange }: HeartsPickerProps) {
   return (
     <div
       role="radiogroup"
-      aria-label="Recompensa"
+      aria-label="Valor da missão"
       className="mt-2 grid grid-cols-3 gap-3"
     >
-      {REWARDS.map((n) => {
+      {HEART_OPTIONS.map((n) => {
         const selected = value === n;
         return (
           <button
@@ -107,7 +106,7 @@ const SentRow = ({
           <p className={`text-xs ${status.text}`}>{status.label}</p>
         </div>
         <span className="font-titulo text-lg font-bold text-rosa">
-          +{mission.reward} ♥
+          +{mission.hearts} ♥
         </span>
       </div>
 
@@ -156,7 +155,7 @@ function ModalBody({
 }: ModalBodyProps) {
   const [title, setTitle] = useState("");
   const [hint, setHint] = useState("");
-  const [reward, setReward] = useState<Reward>(2);
+  const [hearts, setHearts] = useState<MissionHearts>(2);
 
   const [touched, setTouched] = useState(false);
 
@@ -166,6 +165,49 @@ function ModalBody({
   const sentHeading = useId();
   const errorId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus({ preventScroll: true });
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+
+      if (!focusable || focusable.length === 0) {
+        event.preventDefault();
+        dialogRef.current?.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+
+      if (event.shiftKey && (active === first || active === dialogRef.current)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, [onClose]);
 
   const canSend = title.trim().length > 0;
   const showError = !canSend && touched;
@@ -183,7 +225,7 @@ function ModalBody({
     onSubmit({
       title: title.trim(),
       hint: hint.trim() || "Sem dica. Boa sorte!",
-      reward,
+      hearts,
     });
     onClose();
   }
@@ -281,11 +323,11 @@ function ModalBody({
 
               <p className="text-texto-apagado">{hint.length}/70</p>
 
-              {/* mission reward */}
+              {/* Valor em corações da missão. */}
               <p className="font-titulo mt-3 text-lg font-bold text-white uppercase">
-                Recompensa
+                Valor
               </p>
-              <RewardPicker value={reward} onChange={setReward} />
+              <HeartsPicker value={hearts} onChange={setHearts} />
               <p className="mt-2 text-xs text-texto-apagado">
                 Quanto vale para cumprir essa missão
               </p>

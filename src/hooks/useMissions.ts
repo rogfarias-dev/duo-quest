@@ -1,38 +1,117 @@
-import { useState } from 'react'
-import type { Mission, NewMission, MissionStatus, PlayerId } from '../types'
-import { MOCK_MISSIONS } from '../data/mockMissions'
-import { otherPlayer } from '../data/players'
+import { useRef, useState } from "react";
+import type { Mission, MissionHearts, NewMission, PlayerId } from "../types";
+import { MOCK_MISSIONS } from "../data/mockMissions";
+import { otherPlayer } from "../data/players";
+
+function isMissionHearts(value: number): value is MissionHearts {
+  return value === 1 || value === 2 || value === 3;
+}
 
 export function useMissions() {
-	const [missions, setMissions] = useState<Mission[]>(MOCK_MISSIONS)
+  const [missions, setMissions] = useState<Mission[]>(MOCK_MISSIONS);
+  // IDs locais começam depois dos mocks e não dependem do relógio do aparelho.
+  const nextId = useRef(
+    Math.max(0, ...MOCK_MISSIONS.map((mission) => mission.id)) + 1,
+  );
 
-	// cria uma missao enviada por from
-	function addMission(data: NewMission, from: PlayerId) {
-		const mission: Mission = {
-			id: Date.now(),
-			status: 'aberta',
-			from,
-			...data,
-		}
-		setMissions((prev) => [mission, ...prev]);
-	}
+  function addMission(data: NewMission, from: PlayerId) {
+    const title = data.title.trim();
+    const hint = data.hint.trim() || "Sem dica. Boa sorte!";
 
-	// muda o status de uma missao especifica
-	function changeStatus(id: number, status: MissionStatus) {
-		setMissions((prev) =>
-			prev.map((m) => (m.id === id ? { ...m, status } : m))
-		)
-	}
-	
-	function removeMission(id: number) {
-		setMissions((prev) => prev.filter((m) => m.id !== id));
-	}
-	
-	function heartsOf(player: PlayerId): number {
-		return missions
-			.filter((m) => m.status === 'aprovada' && otherPlayer(m.from) === player)
-			.reduce((total, m) => total + m.reward, 0)
-	}
-	
-	return { missions, addMission, changeStatus, removeMission, heartsOf }
+    // Revalida os limites mesmo que a função seja chamada fora do formulário.
+    if (
+      title.length === 0 ||
+      title.length > 40 ||
+      hint.length > 70 ||
+      !isMissionHearts(data.hearts)
+    ) {
+      return;
+    }
+
+    const mission: Mission = {
+      id: nextId.current,
+      title,
+      hint,
+      hearts: data.hearts,
+      status: "aberta",
+      from,
+    };
+
+    nextId.current += 1;
+    setMissions((previous) => [mission, ...previous]);
+  }
+
+  /** Somente quem recebeu pode marcar uma missão aberta como feita. */
+  function markMissionDone(id: number, actor: PlayerId) {
+    setMissions((previous) =>
+      previous.map((mission) =>
+        mission.id === id &&
+        mission.status === "aberta" &&
+        mission.from !== actor
+          ? { ...mission, status: "em_revisao" }
+          : mission,
+      ),
+    );
+  }
+
+  /** Somente quem enviou pode aprovar uma missão que está em revisão. */
+  function approveMission(id: number, actor: PlayerId) {
+    setMissions((previous) =>
+      previous.map((mission) =>
+        mission.id === id &&
+        mission.status === "em_revisao" &&
+        mission.from === actor
+          ? { ...mission, status: "aprovada" }
+          : mission,
+      ),
+    );
+  }
+
+  /** Somente quem enviou pode devolver uma missão em revisão para aberta. */
+  function redoMission(id: number, actor: PlayerId) {
+    setMissions((previous) =>
+      previous.map((mission) =>
+        mission.id === id &&
+        mission.status === "em_revisao" &&
+        mission.from === actor
+          ? { ...mission, status: "aberta" }
+          : mission,
+      ),
+    );
+  }
+
+  /** O autor pode remover missões abertas ou em revisão, nunca aprovadas. */
+  function removeMission(id: number, actor: PlayerId) {
+    setMissions((previous) =>
+      previous.filter(
+        (mission) =>
+          !(
+            mission.id === id &&
+            mission.from === actor &&
+            mission.status !== "aprovada"
+          ),
+      ),
+    );
+  }
+
+  // O saldo é sempre derivado das missões aprovadas recebidas pelo jogador.
+  function heartsOf(player: PlayerId): number {
+    return missions
+      .filter(
+        (mission) =>
+          mission.status === "aprovada" &&
+          otherPlayer(mission.from) === player,
+      )
+      .reduce((total, mission) => total + mission.hearts, 0);
+  }
+
+  return {
+    missions,
+    addMission,
+    markMissionDone,
+    approveMission,
+    redoMission,
+    removeMission,
+    heartsOf,
+  };
 }

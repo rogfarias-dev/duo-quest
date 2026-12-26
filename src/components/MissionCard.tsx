@@ -32,8 +32,8 @@ export function MissionCard({ mission, players, onSelect }: MissionCardProps) {
           </span>
         </span>
         <span className="mt-2 block text-sm">
-          <span className={style.text}>+♥</span>{" "}
-          <span className="text-texto-suave">{sender.name} vai gostar disso</span>
+          <span className={style.text}>+{mission.hearts} ♥</span>{" "}
+          <span className="text-texto-suave">A {sender.name} vai gostar disso</span>
         </span>
         <span className="block text-sm text-texto-suave">{mission.hint}</span>
       </button>

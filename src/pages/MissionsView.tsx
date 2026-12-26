@@ -24,7 +24,9 @@ export const MissionsView = () => {
   const {
     missions,
     addMission,
-    changeStatus,
+    markMissionDone,
+    approveMission,
+    redoMission,
     removeMission,
     heartsOf,
     players,
@@ -33,10 +35,9 @@ export const MissionsView = () => {
 
   const selectedMission = missions.find((mission) => mission.id === selectId) ?? null;
 
-  const visibleMissions =
-    filter === "aberta"
-      ? missions
-      : missions.filter((mission) => mission.status === filter);
+  const visibleMissions = missions.filter(
+    (mission) => mission.status === filter,
+  );
 
   return (
     <>
@@ -68,10 +69,10 @@ export const MissionsView = () => {
         currentPlayer={currentPlayer}
         players={players}
         onClose={() => setSelectId(null)}
-        onSubmit={(id) => changeStatus(id, "em_revisao")}
-        onApprove={(id) => changeStatus(id, "aprovada")}
-        onRedo={(id) => changeStatus(id, "aberta")}
-        onRemove={removeMission}
+        onSubmit={(id) => markMissionDone(id, currentPlayer)}
+        onApprove={(id) => approveMission(id, currentPlayer)}
+        onRedo={(id) => redoMission(id, currentPlayer)}
+        onRemove={(id) => removeMission(id, currentPlayer)}
       />
 
       <NewMissionModal
@@ -84,7 +85,7 @@ export const MissionsView = () => {
           addMission(data, currentPlayer);
           setFilter("aberta");
         }}
-        onRemove={removeMission}
+        onRemove={(id) => removeMission(id, currentPlayer)}
       />
     </>
   );

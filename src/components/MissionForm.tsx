@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
 import { Button } from './Button'
-import type { NewMission } from '../types'
+import type { MissionHearts, NewMission } from '../types'
 
 interface MissionFormProps {
 	receiverName: string;
@@ -13,7 +13,7 @@ const INPUT_CLASSES = "mt-1 w-full border border-texto-apagado/40 bg-painel-inpu
 export function MissionForm({ receiverName, onSubmit }: MissionFormProps) {
 	const [title, setTitle] = useState('')
 	const [hint, setHint] = useState('')
-	const [reward, setReward] = useState(2)
+	const [hearts, setHearts] = useState<MissionHearts>(2)
 	const [showError, setShowError] = useState(false)
 	
 	function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
@@ -24,11 +24,11 @@ export function MissionForm({ receiverName, onSubmit }: MissionFormProps) {
 			return;
 		}
 		
-		onSubmit({ title: title.trim(), hint: hint.trim() || "Sem dica. Boa sorte!", reward })
+		onSubmit({ title: title.trim(), hint: hint.trim() || "Sem dica. Boa sorte!", hearts })
 		
 		setTitle('')
 		setHint('')
-		setReward(2)
+		setHearts(2)
 		setShowError(false)
 	}
 	
@@ -56,11 +56,14 @@ export function MissionForm({ receiverName, onSubmit }: MissionFormProps) {
 				className={INPUT_CLASSES}
 			/>
 			
-			<label htmlFor="reward" className="mt-3 block text-sm">Valor</label>
+			<label htmlFor="hearts" className="mt-3 block text-sm">Valor</label>
 			<select
-				id="reward"
-				value={reward}
-				onChange={(e) => setReward(Number(e.currentTarget.value))}
+				id="hearts"
+				value={hearts}
+				onChange={(e) => {
+					const value = Number(e.currentTarget.value)
+					if (value === 1 || value === 2 || value === 3) setHearts(value)
+				}}
 				className={INPUT_CLASSES}
 			>
 				<option value={1}>1 ♥ (fácil)</option>

@@ -13,12 +13,12 @@ function getInfo(
   const receiver = players[otherPlayer(mission.from)].name;
 
   if (mission.status === "aprovada") {
-    return `Aprovada! ${receiver} ganhou +${mission.reward} ♥.`;
+    return `Aprovada! ${receiver} ganhou +${mission.hearts} ♥.`;
   }
 
   if (isSender) {
     return mission.status === "em_revisao"
-      ? `${receiver} marcou como feita. Confira e aprove para liberar ${mission.reward} ♥.`
+      ? `${receiver} marcou como feita. Confira e aprove para liberar ${mission.hearts} ♥.`
       : `Aguardando ${receiver} fazer esta missão.`;
   }
 
@@ -128,7 +128,7 @@ function SheetBody({
             </div>
           </div>
           <span className={`font-titulo text-xl font-bold ${senderStyle.text}`}>
-            {mission.reward} ♥
+            {mission.hearts} ♥
           </span>
         </div>
 
@@ -160,7 +160,7 @@ function SheetBody({
               {isSender && mission.status === "em_revisao" && (
                 <>
                   <Button size="lg" onClick={() => run(onApprove)}>
-                    Aprovar +{mission.reward} ♥
+                    Aprovar +{mission.hearts} ♥
                   </Button>
                   <div className="grid grid-cols-2 gap-2.5">
                     <Button size="lg" variant="secondary" onClick={() => run(onRedo)}>
