@@ -1,4 +1,4 @@
-import type { NewReward, Reward } from "../types";
+import type { Reward } from "../types";
 
 /** Prêmios de demonstração para os dois lados, sem depender do perfil. */
 export const MOCK_REWARDS: Reward[] = [
@@ -60,8 +60,10 @@ export const MOCK_REWARDS: Reward[] = [
   },
 ];
 
-export interface RewardSuggestion extends NewReward {
+export interface RewardSuggestion {
   id: string;
+  title: string;
+  cost: number;
 }
 
 /** Sugestões alinhadas ao protótipo da aba Recompensas. */
