@@ -73,7 +73,7 @@ function SheetBody({
         <div className="mx-auto mb-4 h-1.5 w-11 rounded-full bg-white/30" aria-hidden="true" />
         <div className="flex items-center gap-3">
           <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-painel ${style.bg}`} aria-hidden="true">
-            <RewardIcon title={reward.title} size={24} />
+            <RewardIcon title={reward.title} icon={reward.icon} size={24} />
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={titleId} className="font-titulo text-lg leading-tight font-bold uppercase">{reward.title}</h2>

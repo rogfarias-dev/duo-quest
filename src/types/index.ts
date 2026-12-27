@@ -40,11 +40,25 @@ export interface Mission {
 export type NewMission = Pick<Mission, "title" | "hint" | "hearts">;
 
 
+/** Ícones disponíveis para um prêmio (ver lib/rewardIcons.ts). */
+export type RewardIconId =
+  | "presente"
+  | "cinema"
+  | "serie"
+  | "cafe"
+  | "pizza"
+  | "refeicao"
+  | "massagem"
+  | "descanso"
+  | "limpeza";
+
 /** Prêmio oferecido por um dos participantes do casal. */
 export interface Reward {
   id: number;
   title: string;
   cost: number;
+  /** Vazio = ícone deduzido pelo título. */
+  icon?: RewardIconId;
   offeredBy: PlayerId;
   active: boolean;
   createdAt: string;
@@ -53,6 +67,7 @@ export interface Reward {
 export interface NewReward {
   title: string;
   cost: number;
+  icon?: RewardIconId;
 }
 
 export type RedemptionStatus = "pendente" | "entregue";
