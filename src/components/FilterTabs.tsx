@@ -1,4 +1,6 @@
 import type { MissionStatus } from "../types";
+import * as m from "motion/react-m";
+import { indicatorTransition, tap } from "../lib/motion";
 
 export type MissionFilter = "todas" | MissionStatus;
 export type MissionTabIndicators = Record<MissionStatus, boolean>;
@@ -26,23 +28,33 @@ export const FilterTabs = ({ current, onChange, indicators }: FilterTabsProps) =
       const active = current === tab.id;
       const hasIndicator = tab.id !== "todas" && indicators[tab.id];
       return (
-        <button
+        <m.button
+          {...tap}
           key={tab.id}
           type="button"
           role="tab"
           aria-selected={active}
           aria-label={hasIndicator ? `${tab.label}, há missões` : tab.label}
           onClick={() => onChange(tab.id)}
-          className={`relative mb-2 shrink-0 border-b-2 py-1 text-xs font-titulo font-bold tracking-wide whitespace-nowrap uppercase ${active ? "border-rosa text-rosa" : "border-transparent text-white/45"}`}
+          className={`relative mb-2 inline-flex shrink-0 items-center justify-center gap-1.5 border-b-2 border-transparent min-h-[44px] text-[13px] font-titulo font-semibold tracking-wider whitespace-nowrap uppercase transition-colors ${active ? "text-rosa" : "text-texto-apagado"}`}
         >
           {tab.label}
+          {active && (
+            <m.span
+              layoutId="mission-tab"
+              layoutDependency={current}
+              transition={indicatorTransition}
+              aria-hidden="true"
+              className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-rosa"
+            />
+          )}
           {hasIndicator && (
             <span
               aria-hidden="true"
-              className="absolute -right-2 -top-0.5 h-1.5 w-1.5 rounded-full bg-rosa shadow-[0_0_7px_rgba(240,111,176,0.8)]"
+              className="h-1.5 w-1.5 rounded-full bg-rosa"
             />
           )}
-        </button>
+        </m.button>
       );
     })}
   </div>

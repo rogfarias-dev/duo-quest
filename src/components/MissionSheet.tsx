@@ -1,24 +1,28 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import type { Mission, PlayerId, PlayerProfile } from "../types";
 import { otherPlayer, PLAYER_STYLE } from "../data/players";
 import { Chip } from "./Chip";
 import { Button } from "./Button";
+import { Star } from "lucide-react";
+import * as m from "motion/react-m";
+import { tap } from "../lib/motion";
+import { HeartIcon } from "./HeartIcon";
 
 function getInfo(
   mission: Mission,
   isSender: boolean,
   players: Record<PlayerId, PlayerProfile>,
-): string {
+): ReactNode {
   const sender = players[mission.from].name;
   const receiver = players[otherPlayer(mission.from)].name;
 
   if (mission.status === "aprovada") {
-    return `Missão aprovada! +${mission.hearts} ♥ adicionados ao saldo de ${receiver}.`;
+    return <>Missão aprovada! +{mission.hearts} <HeartIcon /> adicionados ao saldo de {receiver}.</>;
   }
 
   if (isSender) {
     return mission.status === "em_revisao"
-      ? `Missão concluída por ${receiver}. Confira e aprove para liberar ${mission.hearts} ♥.`
+      ? <>Missão concluída por {receiver}. Confira e aprove para liberar {mission.hearts} <HeartIcon />.</>
       : `Aguardando a conclusão de ${receiver}.`;
   }
 
@@ -101,7 +105,7 @@ function SheetBody({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="animate-sheet-up relative w-full rounded-t-[18px] border-t-[3px] border-rosa bg-painel px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white outline-none motion-reduce:animate-none"
+        className="animate-sheet-up relative max-h-full w-full overflow-y-auto rounded-t-[18px] border-t-[3px] border-rosa bg-painel px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white outline-none motion-reduce:animate-none"
       >
         <div
           className="mx-auto mb-4 h-1.5 w-11 rounded-full bg-white/30"
@@ -132,25 +136,26 @@ function SheetBody({
             </div>
           </div>
           <span className={`font-titulo text-xl font-bold ${senderStyle.text}`}>
-            {mission.hearts} ♥
+            {mission.hearts} <HeartIcon />
           </span>
         </div>
 
         {!confirmRemove && (
-          <button
+          <m.button
+            {...tap}
             type="button"
             aria-pressed={isFavorite}
             onClick={() => onToggleFavorite(mission.id)}
-            className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${isFavorite ? "border-rosa bg-rosa/10 text-rosa" : "border-white/15 text-texto-apagado"}`}
+            className={`mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${isFavorite ? "border-rosa bg-rosa/10 text-rosa" : "border-white/15 text-texto-apagado"}`}
           >
-            <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
+            <Star size={16} fill={isFavorite ? "currentColor" : "none"} aria-hidden="true" />
             {isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-          </button>
+          </m.button>
         )}
 
         <p
           aria-live="polite"
-          className="mt-3 rounded-lg bg-painel-input px-3 py-2.5 text-xs text-texto-suave"
+          className="mt-4 border-t border-white/10 pt-3 text-xs leading-relaxed text-texto-suave"
         >
           {info}
         </p>
@@ -176,7 +181,7 @@ function SheetBody({
               {isSender && mission.status === "em_revisao" && (
                 <>
                   <Button size="lg" onClick={() => run(onApprove)}>
-                    Aprovar +{mission.hearts} ♥
+                    Aprovar +{mission.hearts} <HeartIcon />
                   </Button>
                   <div className="grid grid-cols-2 gap-2.5">
                     <Button size="lg" variant="secondary" onClick={() => run(onRedo)}>

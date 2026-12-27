@@ -18,17 +18,18 @@ export function MissionList({
 }: MissionListProps) {
   if (missions.length === 0) {
     return (
-      <p className="rounded-xl bg-painel/85 p-4 text-sm text-white">
+      <p className="border-t border-white/10 pt-3 text-[13px] leading-relaxed text-texto-apagado">
         {emptyText}
       </p>
     );
   }
 
   return (
-    <ul className="space-y-2.5">
-      {missions.map((mission) => (
+    <ul className="space-y-2">
+      {missions.map((mission, index) => (
         <MissionCard
           key={mission.id}
+          index={index}
           mission={mission}
           players={players}
           currentPlayer={currentPlayer}

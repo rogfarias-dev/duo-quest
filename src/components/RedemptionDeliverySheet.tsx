@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { PlayerProfile, Redemption, Reward } from "../types";
 import { PLAYER_STYLE } from "../data/players";
 import { Button } from "./Button";
+import { HeartIcon } from "./HeartIcon";
 
 interface RedemptionDeliverySheetProps {
   redemption: Redemption | null;
@@ -53,22 +54,22 @@ function SheetBody({
 
   return (
     <div className="absolute inset-0 z-30 flex items-end">
-      <button type="button" tabIndex={-1} aria-label="Fechar entrega" onClick={onClose} className="absolute inset-0 bg-noite/75" />
+      <button type="button" tabIndex={-1} aria-label="Fechar entrega" onClick={onClose} className="animate-fade-in absolute inset-0 bg-noite/75 motion-reduce:animate-none" />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={`animate-sheet-up relative w-full rounded-t-[18px] border-t-[3px] ${offererStyle.border} bg-painel px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white outline-none motion-reduce:animate-none`}
+        className={`animate-sheet-up relative max-h-full w-full overflow-y-auto rounded-t-[18px] border-t-[3px] ${offererStyle.border} bg-painel px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white outline-none motion-reduce:animate-none`}
       >
         <div className="mx-auto mb-4 h-1.5 w-11 rounded-full bg-white/30" aria-hidden="true" />
         <p className="font-titulo text-sm font-bold text-mapa-rio uppercase">Entrega pendente</p>
         <h2 id={titleId} className="font-titulo mt-1 text-xl font-bold uppercase">{reward.title}</h2>
         <p className="mt-1 text-sm text-texto-suave">
-          {redeemer.name} resgatou este prêmio por {redemption.costPaid} ♥. Você ofereceu o prêmio e deve realizar a entrega.
+          {redeemer.name} resgatou este prêmio por {redemption.costPaid} <HeartIcon />. Você ofereceu o prêmio e deve realizar a entrega.
         </p>
-        <p className="mt-4 rounded-lg bg-painel-input px-3 py-3 text-sm text-texto-suave">
+        <p className="mt-4 border-t border-white/10 pt-3 text-sm leading-relaxed text-texto-suave">
           Ao marcar como entregue, o histórico dos dois participantes será atualizado.
         </p>
         {error && <p role="alert" className="mt-3 text-sm text-rosa-suave">{error}</p>}

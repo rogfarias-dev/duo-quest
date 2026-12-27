@@ -66,9 +66,9 @@ export function MissionForm({ receiverName, onSubmit }: MissionFormProps) {
 				}}
 				className={INPUT_CLASSES}
 			>
-				<option value={1}>1 ♥ (fácil)</option>
-				<option value={2}>2 ♥ (média)</option>
-				<option value={3}>3 ♥ (difícil)</option>
+				<option value={1}>1 coração (fácil)</option>
+				<option value={2}>2 corações (média)</option>
+				<option value={3}>3 corações (difícil)</option>
 			</select>
 			
 			<Button type="submit" className="mt-4 w-full py-2 text-lg">Enviar para {receiverName}</Button>

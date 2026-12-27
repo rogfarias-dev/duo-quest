@@ -21,11 +21,6 @@ export function otherPlayer(id: PlayerId): PlayerId {
   return id === "a" ? "b" : "a";
 }
 
-/** Artigo usado na frase do card, conforme o gênero associado à cor escolhida. */
-export function playerArticle(color: PlayerColor): "A" | "O" {
-  return color === "rosa" ? "A" : "O";
-}
-
 /**
  * Monta a visão local dos dois lados. O ID "a" continua sendo o usuário
  * durante toda a versão local; assim, trocar a cor não troca o dono das missões.

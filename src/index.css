@@ -20,29 +20,29 @@
 	  to { opacity: 1; }
   }
 	
-  --color-rosa: #f06fb0;
-  --color-rosa-suave: #f9a8d4;
+  --color-rosa: #ff6b93;
+  --color-rosa-suave: #ffb0bd;
 
   --color-mapa-base: #a9b4e0;
   --color-mapa-rua-clara: #c9d0ee;
   --color-mapa-rua-escura: #8d99cf;
-  --color-mapa-rio: #4cb4e8;
+  --color-mapa-rio: #3dd3e3;
   --color-mapa-parque: #8fcf9a;
-  --color-noite: #0c0c23;
+  --color-noite: #0b0c24;
 
-  --color-painel: #1c1f4a;
-  --color-painel-input: #12143a;
+  --color-painel: #181a40;
+  --color-painel-input: #10112f;
 
-  --color-texto-suave: #e0e7ff;
-  --color-texto-apagado: #a5b4fc;
+  --color-texto-suave: #eae7ff;
+  --color-texto-apagado: #abaddb;
 
   /* Cor de cada jogador (no app real, "você" será quem está logado) */
-  --color-jogador-a: #f06fb0;
-  --color-jogador-b: #4cb4e8;
+  --color-jogador-a: #ff6b93;
+  --color-jogador-b: #3dd3e3;
 
   /* Cor de cada status de missão */
-  --color-status-aberta: #f06fb0;
-  --color-status-revisao: #4cb4e8;
+  --color-status-aberta: #ff6b93;
+  --color-status-revisao: #3dd3e3;
   --color-status-aprovada: #8fcf9a;
 
   --font-titulo: "Oswald", "Arial Narrow", sans-serif;

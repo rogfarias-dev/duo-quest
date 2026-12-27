@@ -3,6 +3,10 @@ import type { Mission, MissionHearts, MissionStatus, NewMission, PlayerId, Playe
 import ScreenBackground from "./ScreenBackground";
 import { PLAYER_STYLE, otherPlayer } from "../data/players";
 import { Button } from "./Button";
+import { Heart, Trash2, X } from "lucide-react";
+import * as m from "motion/react-m";
+import { tap } from "../lib/motion";
+import { HeartIcon } from "./HeartIcon";
 
 const HEART_OPTIONS: MissionHearts[] = [1, 2, 3];
 
@@ -45,17 +49,20 @@ function HeartsPicker({ value, onChange }: HeartsPickerProps) {
       {HEART_OPTIONS.map((n) => {
         const selected = value === n;
         return (
-          <button
+          <m.button
+            {...tap}
             key={n}
             type="button"
             role="radio"
             aria-checked={selected}
             aria-label={`${n} ${n > 1 ? "corações" : "coração"}`}
             onClick={() => onChange(n)}
-            className={`flex h-12 items-center justify-center rounded-xl border-2 border-rosa text-xl active:scale-95 ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
+            className={`flex h-12 items-center justify-center gap-0.5 rounded-xl border-2 border-rosa transition-colors ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
           >
-            {"♥".repeat(n)}
-          </button>
+            {Array.from({ length: n }, (_, index) => (
+              <Heart key={index} size={20} fill="currentColor" aria-hidden="true" />
+            ))}
+          </m.button>
         );
       })}
     </div>
@@ -82,7 +89,7 @@ const SentRow = ({
 
   if (confirming) {
     return (
-      <li className="rounded-xl bg-painel/85 p-3">
+      <li className="rounded-xl bg-painel p-3">
         <p className="text-sm text-white">Remover "{mission.title}"?</p>
         <div className="mt-2 grid grid-cols-2 gap-2">
           <Button onClick={onCancel}>Cancelar</Button>
@@ -97,7 +104,7 @@ const SentRow = ({
   return (
     <li className="flex items-stretch gap-2">
       <div
-        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border-l-4 bg-painel/85 px-3 py-2.5 ${status.border}`}
+        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border-l-4 bg-painel px-3 py-2.5 ${status.border}`}
       >
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-white">
@@ -106,31 +113,20 @@ const SentRow = ({
           <p className={`text-xs ${status.text}`}>{status.label}</p>
         </div>
         <span className="font-titulo text-lg font-bold text-rosa">
-          +{mission.hearts} ♥
+          +{mission.hearts} <HeartIcon />
         </span>
       </div>
 
       {canRemove && (
-        <button
+        <m.button
+          {...tap}
           type="button"
           aria-label={`Remover ${mission.title}`}
           onClick={() => onAskRemove(mission.id)}
-          className="grid w-12 shrink-0 place-items-center rounded-xl border border-white/20 text-texto-apagado active:scale-95"
+          className="grid min-w-[44px] w-12 shrink-0 place-items-center rounded-xl border border-white/20 text-texto-apagado"
         >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-          </svg>
-        </button>
+          <Trash2 size={20} aria-hidden="true" />
+        </m.button>
       )}
     </li>
   );
@@ -244,7 +240,7 @@ function ModalBody({
       aria-modal="true"
       aria-labelledby={heading}
       tabIndex={-1}
-      className="animate-sheet-up absolute inset-0 z-30 overflow-y-auto overscroll-contain outline-none motion-reduce:animate-none"
+      className="animate-sheet-up absolute inset-0 z-30 outline-none motion-reduce:animate-none"
     >
       <ScreenBackground>
         <form
@@ -253,14 +249,15 @@ function ModalBody({
           className="flex flex-col flex-1"
         >
           <header className="flex items-center gap-3 px-5 pt-5">
-            <button
+            <m.button
+              {...tap}
               type="button"
               aria-label="Fechar"
               onClick={onClose}
-              className="grid h-10 w-10 place-items-center rounded-lg bg-painel/80 text-2xl leading-none text-white active:scale-95"
+              className="grid h-[44px] w-[44px] place-items-center rounded-lg bg-painel text-white"
             >
-              ×
-            </button>
+              <X size={20} aria-hidden="true" />
+            </m.button>
             <div>
               <p className="text-xs font-bold tracking-widest text-rosa uppercase">
                 Enviar para {receiver}
@@ -276,7 +273,7 @@ function ModalBody({
 
           <div className="flex-1 space-y-4 px-5 pt-4 pb-4">
             <section
-              className={`rounded-xl border-t-[3px] bg-painel/85 p-3 ${PLAYER_STYLE[players[currentPlayer].color].border}`}
+              className={`rounded-xl border-t-[3px] bg-painel p-3 ${PLAYER_STYLE[players[currentPlayer].color].border}`}
             >
               {/* mission title */}
               <label
@@ -367,13 +364,14 @@ function ModalBody({
           </div>
 
           {/* O CTA fica no rodapé do modal e acompanha a rolagem do formulário. */}
-          <footer className="sticky bottom-0 z-10 border-t border-white/10 bg-painel/95 px-6 py-4 backdrop-blur">
-            <button
+          <footer className="sticky bottom-0 z-10 border-t border-white/10 bg-painel px-6 py-4">
+            <m.button
+              {...tap}
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-rosa px-5 py-3 font-titulo text-sm font-bold tracking-wide text-painel uppercase shadow-[0_0_20px_rgba(240,111,176,0.35)] active:scale-[0.99]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-rosa px-5 py-3 font-titulo text-sm font-bold tracking-wide text-painel uppercase"
             >
               Enviar missão
-            </button>
+            </m.button>
             <p className="mt-2 text-center text-xs text-texto-apagado">
               Sua missão será enviada para {receiver}.
             </p>

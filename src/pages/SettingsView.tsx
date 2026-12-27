@@ -3,6 +3,9 @@ import type { AppSettings, MissionHearts } from "../types";
 import PageHeader from "../components/PageHeader";
 import ScreenBackground from "../components/ScreenBackground";
 import { useApp } from "../hooks/useApp";
+import * as m from "motion/react-m";
+import { reveal, tap } from "../lib/motion";
+import { HeartIcon } from "../components/HeartIcon";
 
 interface SettingSwitchProps {
   label: string;
@@ -18,19 +21,20 @@ function SettingSwitch({ label, description, checked, onChange }: SettingSwitchP
         <p className="font-titulo font-bold text-white uppercase">{label}</p>
         <p className="mt-1 text-xs leading-relaxed text-texto-apagado">{description}</p>
       </div>
-      <button
+      <m.button
+        {...tap}
         type="button"
         role="switch"
         aria-label={label}
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-7 w-12 shrink-0 items-center overflow-hidden rounded-full p-1 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none ${checked ? "bg-rosa" : "bg-painel-input"}`}
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full p-1 before:absolute before:-inset-y-2.5 before:inset-x-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none ${checked ? "bg-rosa" : "bg-painel-input"}`}
       >
         <span
           aria-hidden="true"
           className={`pointer-events-none absolute left-1 top-1 block h-5 w-5 rounded-full bg-white shadow transition-transform motion-reduce:transition-none ${checked ? "translate-x-5" : "translate-x-0"}`}
         />
-      </button>
+      </m.button>
     </div>
   );
 }
@@ -90,7 +94,7 @@ const SettingsView = () => {
     <ScreenBackground>
       <PageHeader title="Ajustes" subtitle="Preferências deste aparelho" />
       <main className="flex flex-1 flex-col gap-5 px-5 pb-8 text-white">
-        <section className="overflow-hidden rounded-xl border-t-[3px] border-rosa bg-painel/85">
+        <m.section {...reveal(0)} className="overflow-hidden rounded-xl border-t-[3px] border-rosa bg-painel">
           <h2 className="font-titulo px-4 pt-4 text-sm font-bold tracking-wide text-texto-apagado uppercase">
             Experiência
           </h2>
@@ -117,9 +121,9 @@ const SettingsView = () => {
               {notificationMessage}
             </p>
           )}
-        </section>
+        </m.section>
 
-        <section className="rounded-xl border-t-[3px] border-mapa-rio bg-painel/85 p-4">
+        <m.section {...reveal(1)} className="rounded-xl border-t-[3px] border-mapa-rio bg-painel p-4">
           <h2 className="font-titulo text-sm font-bold tracking-wide text-texto-apagado uppercase">
             Valor padrão da missão
           </h2>
@@ -130,31 +134,33 @@ const SettingsView = () => {
             {HEART_OPTIONS.map((value) => {
               const selected = settings.defaultMissionHearts === value;
               return (
-                <button
+                <m.button
+                  {...tap}
                   key={value}
                   type="button"
                   role="radio"
                   aria-checked={selected}
                   onClick={() => updateDefaultHearts(value)}
-                  className={`flex h-14 items-center justify-center rounded-xl border-2 border-rosa font-titulo text-xl font-bold active:scale-95 ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
+                  className={`flex h-14 items-center justify-center gap-1 rounded-xl border-2 border-rosa font-titulo text-xl font-bold transition-colors ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
                 >
-                  {value} ♥
-                </button>
+                  {value} <HeartIcon />
+                </m.button>
               );
             })}
           </div>
-        </section>
+        </m.section>
 
-        <button
+        <m.button
+          {...tap}
           type="button"
           onClick={() => {
             resetSettings();
             setNotificationMessage("Preferências restauradas para os valores padrão.");
           }}
-          className="self-start rounded-lg px-1 py-2 text-sm text-texto-apagado underline underline-offset-4"
+          className="self-start min-h-[44px] rounded-lg px-1 py-2 text-sm text-texto-apagado underline underline-offset-4"
         >
           Restaurar ajustes padrão
-        </button>
+        </m.button>
       </main>
     </ScreenBackground>
   );

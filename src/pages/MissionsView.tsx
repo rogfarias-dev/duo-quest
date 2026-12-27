@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { MissionFilter } from "../components/FilterTabs";
 import { MissionSheet } from "../components/MissionSheet";
 import { MissionList } from "../components/MissionList";
-import { HeartCounter } from "../components/HeartCounter";
+import { ScoreBar } from "../components/ScoreBar";
 import { FilterTabs } from "../components/FilterTabs";
 import ScreenBackground from "../components/ScreenBackground";
 import PageHeader from "../components/PageHeader";
@@ -13,6 +13,8 @@ import type { MissionOnboardingProgress } from "../components/MissionOnboarding"
 import { useApp } from "../hooks/useApp";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import type { Mission, PlayerId } from "../types";
+import * as m from "motion/react-m";
+import { slideIn } from "../lib/motion";
 
 const ONBOARDING_KEY = "duo-quest:mission-onboarding";
 const INITIAL_ONBOARDING: MissionOnboardingProgress = { step: "welcome", missionId: null };
@@ -23,6 +25,18 @@ function isOnboardingProgress(value: unknown): value is MissionOnboardingProgres
   const validSteps = ["welcome", "create", "mark", "approve", "complete", "dismissed"];
   return validSteps.includes(String(candidate.step)) &&
     (candidate.missionId === null || typeof candidate.missionId === "number");
+}
+
+/**
+ * O progresso é salvo no aparelho, mas as missões não. Se a missão do tutorial
+ * sumiu (recarga, remoção) ou mudou de status, a etapa acompanha o estado real.
+ */
+function resolveOnboarding(saved: MissionOnboardingProgress, missions: Mission[]): MissionOnboardingProgress {
+  if (saved.step !== "mark" && saved.step !== "approve") return saved;
+  const mission = missions.find((item) => item.id === saved.missionId);
+  if (!mission) return { step: "create", missionId: null };
+  const step = ({ aberta: "mark", em_revisao: "approve", aprovada: "complete" } as const)[mission.status];
+  return { step, missionId: mission.id };
 }
 
 function getWeekStart(timestamp: string): boolean {
@@ -47,10 +61,10 @@ interface MissionGroupProps {
 
 function MissionGroup({ title, missions, emptyText, players, currentPlayer, onSelect }: MissionGroupProps) {
   return (
-    <section className="mb-4">
-      <h2 className="mb-2 flex items-center gap-2 font-titulo text-xs font-bold tracking-wider text-texto-apagado uppercase">
+    <section className="mb-6">
+      <h2 className="mb-2.5 flex items-baseline justify-between gap-2 font-titulo text-[13px] font-medium tracking-[0.12em] text-texto-suave uppercase">
         {title}
-        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px] text-texto-suave">{missions.length}</span>
+        <span className="text-texto-apagado tabular-nums">{missions.length}</span>
       </h2>
       <MissionList
         missions={missions}
@@ -89,6 +103,10 @@ export const MissionsView = () => {
     notifyNewMission,
   } = useApp();
 
+  const closeSheet = useCallback(() => setSelectId(null), []);
+  const closeNewMission = useCallback(() => setNewOpen(false), []);
+  const progress = resolveOnboarding(onboarding, missions);
+
   const selectedMission = missions.find((mission) => mission.id === selectId) ?? null;
   const otherId: PlayerId = currentPlayer === "a" ? "b" : "a";
 
@@ -107,13 +125,13 @@ export const MissionsView = () => {
     aprovada: receivedApproved.length > 0 || sentApproved.length > 0,
   };
 
-  function setOnboardingStep(step: MissionOnboardingProgress["step"], missionId = onboarding.missionId) {
+  function setOnboardingStep(step: MissionOnboardingProgress["step"], missionId = progress.missionId) {
     setOnboarding({ step, missionId });
   }
 
   function submitNewMission(data: Parameters<typeof addMission>[0]) {
     const missionId = addMission(data, currentPlayer);
-    if (missionId !== null && onboarding.step === "create") {
+    if (missionId !== null && progress.step === "create") {
       setOnboardingStep("mark", missionId);
     }
     if (currentPlayer === "b") notifyNewMission(data.title, players[currentPlayer].name);
@@ -125,7 +143,7 @@ export const MissionsView = () => {
     if (mission && mission.status === "aberta" && mission.from !== currentPlayer) {
       markMissionDone(id, currentPlayer);
       playMissionCompletionFeedback();
-      if (onboarding.step === "mark" && onboarding.missionId === id) setOnboardingStep("approve", id);
+      if (progress.step === "mark" && progress.missionId === id) setOnboardingStep("approve", id);
       setFilter("em_revisao");
     }
   }
@@ -134,7 +152,7 @@ export const MissionsView = () => {
     const mission = missions.find((item) => item.id === id);
     if (mission && mission.status === "em_revisao" && mission.from === currentPlayer) {
       approveMission(id, currentPlayer);
-      if (onboarding.step === "approve" && onboarding.missionId === id) setOnboardingStep("complete", id);
+      if (progress.step === "approve" && progress.missionId === id) setOnboardingStep("complete", id);
       setFilter("aprovada");
     }
   }
@@ -142,25 +160,23 @@ export const MissionsView = () => {
   return (
     <>
       <ScreenBackground>
-        <PageHeader title="Missões" subtitle={`Visão de ${players[currentPlayer].name}`}>
-          <HeartCounter player={players.a} hearts={heartsOf("a")} />
-          <HeartCounter player={players.b} hearts={heartsOf("b")} />
-        </PageHeader>
+        <PageHeader title="Missões" subtitle={`Visão de ${players[currentPlayer].name}`} />
+        <ScoreBar players={players} currentPlayer={currentPlayer} heartsOf={heartsOf} />
 
         <FilterTabs current={filter} onChange={setFilter} indicators={indicators} />
 
-        <section className="flex flex-1 flex-col px-4 pt-3 pb-5">
+        <section className="flex flex-1 flex-col px-4 pt-4 pb-5">
           <MissionOnboarding
-            progress={onboarding}
+            progress={progress}
             onStart={() => setOnboardingStep("create", null)}
             onCreate={() => setNewOpen(true)}
-            onDismiss={() => setOnboardingStep("dismissed", onboarding.missionId)}
+            onDismiss={() => setOnboardingStep("dismissed")}
           />
 
-          <div className="flex-1">
+          <m.div key={filter} {...slideIn} className="flex-1 pb-20">
             {filter === "todas" ? (
               <>
-                <h2 className="mb-2 font-titulo text-sm font-bold tracking-wide text-white uppercase">Missões em aberto</h2>
+                <h2 className="mb-4 font-titulo text-xl font-bold tracking-tight text-white uppercase">Missões em aberto</h2>
                 <MissionGroup title="Recebidas por você" missions={receivedOpen} emptyText="Nenhuma missão nova para cumprir." players={players} currentPlayer={currentPlayer} onSelect={setSelectId} />
                 <MissionGroup title="Enviadas por você" missions={sentOpen} emptyText="Você ainda não enviou missões em aberto." players={players} currentPlayer={currentPlayer} onSelect={setSelectId} />
                 <MissionGroup title="Feitas esta semana" missions={completedThisWeek} emptyText="As missões concluídas nesta semana aparecerão aqui." players={players} currentPlayer={currentPlayer} onSelect={setSelectId} />
@@ -182,7 +198,7 @@ export const MissionsView = () => {
                 <MissionGroup title="Você enviou" missions={sentApproved} emptyText="Nenhuma missão sua foi aprovada ainda." players={players} currentPlayer={currentPlayer} onSelect={setSelectId} />
               </>
             )}
-          </div>
+          </m.div>
 
           <NewMissionButton onClick={() => setNewOpen(true)} />
         </section>
@@ -192,7 +208,7 @@ export const MissionsView = () => {
         mission={selectedMission}
         currentPlayer={currentPlayer}
         players={players}
-        onClose={() => setSelectId(null)}
+        onClose={closeSheet}
         onSubmit={submitMissionDone}
         onApprove={approveSelectedMission}
         onRedo={(id) => redoMission(id, currentPlayer)}
@@ -206,7 +222,7 @@ export const MissionsView = () => {
         currentPlayer={currentPlayer}
         players={players}
         initialHearts={settings.defaultMissionHearts}
-        onClose={() => setNewOpen(false)}
+        onClose={closeNewMission}
         onSubmit={submitNewMission}
         onRemove={(id) => removeMission(id, currentPlayer)}
       />

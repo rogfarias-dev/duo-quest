@@ -7,9 +7,14 @@ import { Button } from "../components/Button";
 import { NewRewardModal } from "../components/NewRewardModal";
 import { RedemptionDeliverySheet } from "../components/RedemptionDeliverySheet";
 import { RewardCard } from "../components/RewardCard";
+import { RewardIcon } from "../components/RewardIcon";
 import { RewardRedemptionSheet } from "../components/RewardRedemptionSheet";
 import PageHeader from "../components/PageHeader";
 import ScreenBackground from "../components/ScreenBackground";
+import { Plus, Trash2 } from "lucide-react";
+import * as m from "motion/react-m";
+import { indicatorTransition, popIn, reveal, slideIn, tap, tapCard } from "../lib/motion";
+import { HeartIcon } from "../components/HeartIcon";
 
 type RewardsTab = "para_voce" | "que_eu_ofereco" | "historico";
 
@@ -18,25 +23,6 @@ const TABS: { id: RewardsTab; label: string }[] = [
   { id: "que_eu_ofereco", label: "Que eu ofereço" },
   { id: "historico", label: "Histórico" },
 ];
-
-function GiftIcon({ size = 20 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14" />
-      <path d="M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z" />
-    </svg>
-  );
-}
 
 function formatDateTime(value: string): string {
   const date = new Date(value);
@@ -76,7 +62,7 @@ function HistoryCard({
         aria-hidden="true"
         className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-painel ${style.bg}`}
       >
-        <GiftIcon size={22} />
+        <RewardIcon title={reward.title} size={24} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-titulo text-base leading-tight font-bold uppercase">
@@ -101,28 +87,29 @@ function HistoryCard({
         )}
       </span>
       <span className="shrink-0 font-titulo text-lg font-bold text-texto-suave">
-        -{redemption.costPaid} ♥
+        -{redemption.costPaid} <HeartIcon />
       </span>
     </>
   );
 
   return (
-    <li>
+    <m.li {...reveal()}>
       {canDeliver ? (
-        <button
+        <m.button
+          {...tapCard}
           type="button"
           onClick={() => onSelect(redemption.id)}
           aria-haspopup="dialog"
-          className={`flex w-full items-center gap-3 rounded-xl border-t-[3px] bg-painel/85 p-3 text-left text-white active:scale-[0.99] ${style.border}`}
+          className={`flex w-full items-center gap-3 rounded-xl border-t-[3px] bg-painel p-3 text-left text-white ${style.border}`}
         >
           {content}
-        </button>
+        </m.button>
       ) : (
-        <div className={`flex items-center gap-3 rounded-xl border-t-[3px] bg-painel/85 p-3 text-white ${style.border} ${redemption.status === "entregue" ? "opacity-60" : ""}`}>
+        <div className={`flex items-center gap-3 rounded-xl border-t-[3px] bg-painel p-3 text-white ${style.border} ${redemption.status === "entregue" ? "opacity-60" : ""}`}>
           {content}
         </div>
       )}
-    </li>
+    </m.li>
   );
 }
 
@@ -239,12 +226,13 @@ const RewardsView = () => {
     <>
       <ScreenBackground>
         <PageHeader title="Recompensas" subtitle={`Visão de ${currentPlayerProfile.name}`}>
-          <div className={`min-w-[4.5rem] rounded-xl border-t-[3px] ${currentStyle.border} bg-painel/85 px-3 py-2 text-center text-white`}>
-            <p className="font-titulo text-2xl leading-none font-bold">
-              <span className={currentStyle.text} aria-hidden="true">♥ </span>
+          <div className={`min-w-[4.5rem] rounded-md border-b-[3px] ${currentStyle.border} bg-painel px-3.5 py-2 text-right text-white`}>
+            <p className="font-titulo text-[2rem] leading-none font-semibold tabular-nums">
+              <span className={currentStyle.text}><HeartIcon decorative /> </span>
               {currentBalance}
+              <span className="sr-only"> corações</span>
             </p>
-            <p className="text-xs text-texto-suave">Seu saldo</p>
+            <p className="mt-1 text-[11px] font-semibold tracking-[0.14em] text-texto-apagado uppercase">Seu saldo</p>
           </div>
         </PageHeader>
 
@@ -256,7 +244,8 @@ const RewardsView = () => {
           {TABS.map((item) => {
             const selected = tab === item.id;
             return (
-              <button
+              <m.button
+                {...tap}
                 key={item.id}
                 type="button"
                 role="tab"
@@ -265,21 +254,31 @@ const RewardsView = () => {
                   setTab(item.id);
                   setActionFeedback("");
                 }}
-                className={`mb-0 shrink-0 border-b-2 py-1 font-titulo text-sm tracking-wide whitespace-nowrap uppercase ${selected ? "border-rosa text-rosa" : "border-transparent text-white/45"}`}
+                className={`relative mb-0 shrink-0 border-b-2 border-transparent min-h-[44px] font-titulo text-sm tracking-wide whitespace-nowrap uppercase transition-colors ${selected ? "text-rosa" : "text-texto-apagado"}`}
               >
                 {item.label}
-              </button>
+                {selected && (
+                  <m.span
+                    layoutId="reward-tab"
+                    layoutDependency={tab}
+                    transition={indicatorTransition}
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-rosa"
+                  />
+                )}
+              </m.button>
             );
           })}
         </div>
 
         <section className="flex flex-1 flex-col px-5 pt-4 pb-6">
           {actionFeedback && (
-            <p role="status" className="mb-3 rounded-lg bg-painel/90 px-3 py-2 text-xs text-texto-suave">
+            <m.p {...popIn} role="status" className="mb-3 rounded-lg bg-painel px-3 py-2 text-xs text-texto-suave">
               {actionFeedback}
-            </p>
+            </m.p>
           )}
 
+          <m.div key={tab} {...slideIn} className={tab === "que_eu_ofereco" ? "pb-20" : undefined}>
           {tab === "para_voce" && (
             offeredToMe.length > 0 ? (
               <ul className="flex flex-col gap-3">
@@ -297,7 +296,7 @@ const RewardsView = () => {
                 ))}
               </ul>
             ) : (
-              <p className="rounded-xl bg-painel/85 p-4 text-sm text-texto-suave">
+              <p className="rounded-xl bg-painel p-4 text-sm text-texto-suave">
                 {partner.name} ainda não oferece prêmios. Que tal pedir uma surpresa?
               </p>
             )
@@ -314,10 +313,10 @@ const RewardsView = () => {
                     {offeredByMe.map((reward) => {
                       const hasPending = hasPendingRedemption(reward.id);
                       return (
-                        <li key={reward.id} className="flex flex-col gap-2">
-                          <div className={`flex items-center gap-3 rounded-xl border-t-[3px] bg-painel/85 p-3 ${currentStyle.border}`}>
+                        <m.li key={reward.id} {...reveal()} className="flex flex-col gap-2">
+                          <div className={`flex items-center gap-3 rounded-xl border-t-[3px] bg-painel p-3 ${currentStyle.border}`}>
                             <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-painel ${currentStyle.bg}`} aria-hidden="true">
-                              <GiftIcon size={21} />
+                              <RewardIcon title={reward.title} size={20} />
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-titulo text-base font-bold text-white uppercase">{reward.title}</p>
@@ -328,8 +327,9 @@ const RewardsView = () => {
                                 </p>
                               )}
                             </div>
-                            <span className="shrink-0 font-titulo text-lg font-bold text-rosa">♥ {reward.cost}</span>
-                            <button
+                            <span className="shrink-0 font-titulo text-lg font-bold text-rosa"><HeartIcon /> {reward.cost}</span>
+                            <m.button
+                              {...(hasPending ? {} : tap)}
                               type="button"
                               disabled={hasPending}
                               aria-label={`Remover ${reward.title}`}
@@ -338,16 +338,14 @@ const RewardsView = () => {
                                 setDeleteFeedback("");
                                 setConfirmingRewardId(reward.id);
                               }}
-                              className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-white/20 text-texto-apagado active:scale-95 disabled:cursor-not-allowed disabled:opacity-30"
+                              className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-lg border border-white/20 text-texto-apagado disabled:cursor-not-allowed disabled:opacity-30"
                             >
-                              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v5M14 11v5" />
-                              </svg>
-                            </button>
+                              <Trash2 size={20} aria-hidden="true" />
+                            </m.button>
                           </div>
                           {hasPending && <span id={`pending-${reward.id}`} className="sr-only">Este prêmio tem resgate pendente e não pode ser removido.</span>}
                           {confirmingRewardId === reward.id && !hasPending && (
-                            <div className="rounded-xl bg-painel/90 p-3">
+                            <div className="rounded-xl bg-painel p-3">
                               <p className="text-sm text-white">Remover “{reward.title}” dos seus prêmios?</p>
                               <p className="mt-1 text-xs text-texto-apagado">Os registros de resgates anteriores serão mantidos no histórico.</p>
                               <div className="mt-3 grid grid-cols-2 gap-2">
@@ -356,12 +354,12 @@ const RewardsView = () => {
                               </div>
                             </div>
                           )}
-                        </li>
+                        </m.li>
                       );
                     })}
                   </ul>
                 ) : (
-                  <p className="rounded-xl bg-painel/85 p-4 text-sm text-texto-suave">
+                  <p className="rounded-xl bg-painel p-4 text-sm text-texto-suave">
                     Você ainda não oferece prêmios. Adicione uma sugestão ou crie o primeiro.
                   </p>
                 )}
@@ -375,20 +373,21 @@ const RewardsView = () => {
                 {visibleSuggestions.length > 0 ? (
                   <ul className="flex flex-col gap-2.5">
                     {visibleSuggestions.map((suggestion) => (
-                      <li key={suggestion.id} className="flex items-center gap-3 rounded-xl border border-texto-apagado/50 bg-painel/60 p-3">
+                      <m.li key={suggestion.id} {...reveal()} className="flex items-center gap-3 rounded-xl border border-texto-apagado/50 bg-painel p-3">
                         <div className="min-w-0 flex-1">
                           <p className="font-titulo truncate text-sm font-bold text-white uppercase">{suggestion.title}</p>
-                          <p className="text-[11px] text-texto-apagado">♥ {suggestion.cost} sugerido</p>
+                          <p className="text-[11px] text-texto-apagado"><HeartIcon /> {suggestion.cost} sugerido</p>
                         </div>
                         <Button
                           variant="secondary"
                           size="sm"
-                          className="rounded-lg"
+                          className="inline-flex items-center gap-1 rounded-lg"
                           onClick={() => handleAddSuggestion(suggestion.title, suggestion.cost)}
                         >
-                          + Adicionar
+                          <Plus size={16} aria-hidden="true" />
+                          Adicionar
                         </Button>
-                      </li>
+                      </m.li>
                     ))}
                   </ul>
                 ) : (
@@ -417,25 +416,28 @@ const RewardsView = () => {
                 })}
               </ul>
             ) : (
-              <div className="rounded-xl bg-painel/85 p-4 text-sm text-texto-suave">
+              <div className="rounded-xl bg-painel p-4 text-sm text-texto-suave">
                 Nenhum resgate por aqui ainda. Quando alguém resgatar um prêmio, ele aparecerá neste histórico.
               </div>
             )
           )}
 
+          </m.div>
+
           {tab === "que_eu_ofereco" && (
-            <div className="pointer-events-none sticky bottom-20 z-10 mt-auto flex justify-end pt-5">
-              <button
+            <div className="pointer-events-none sticky bottom-3 z-10 mt-auto flex justify-end pt-5">
+              <m.button
+                {...tap}
                 type="button"
                 onClick={() => {
                   setActionFeedback("");
                   setCreateOpen(true);
                 }}
-                className="pointer-events-auto flex items-center gap-2 rounded-xl bg-rosa px-6 py-4 font-titulo text-base font-bold tracking-wide text-painel uppercase shadow-[0_0_20px_rgba(240,111,176,0.35)] active:scale-95"
+                className="pointer-events-auto flex items-center gap-2 rounded-xl bg-rosa px-6 py-4 font-titulo text-base font-bold tracking-wide text-painel uppercase shadow-lg shadow-black/40"
               >
-                <span aria-hidden="true" className="text-xl leading-none">+</span>
+                <Plus size={20} aria-hidden="true" />
                 Novo prêmio
-              </button>
+              </m.button>
             </div>
           )}
         </section>

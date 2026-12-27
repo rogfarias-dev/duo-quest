@@ -1,62 +1,25 @@
-import type { ReactNode } from "react";
 import { NavLink } from "react-router";
-
-const ICON_PROPS = {
-  width: 24,
-  height: 24,
-  viewBox: "0 0 24 24",
-  fill: "none",
-  stroke: "currentColor",
-  strokeWidth: 1.8,
-  strokeLinecap: "round",
-  strokeLinejoin: "round",
-  "aria-hidden": true,
-} as const;
+import { CircleCheck, Gift, UserRound, type LucideIcon } from "lucide-react";
+import * as m from "motion/react-m";
+import { indicatorTransition, tap } from "../lib/motion";
 
 interface NavItem {
   to: string;
   label: string;
-  icon: ReactNode;
+  Icon: LucideIcon;
 }
 
 const ITEMS: NavItem[] = [
-  {
-    to: "/missoes",
-    label: "Missões",
-    icon: (
-      <svg {...ICON_PROPS}>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M8 12.5l3 3 5-6" />
-      </svg>
-    ),
-  },
-  {
-    to: "/recompensas",
-    label: "Recompensas",
-    icon: (
-      <svg {...ICON_PROPS}>
-        <path d="M20 12v9H4v-9M2 7h20v5H2zM12 7v14" />
-        <path d="M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z" />
-      </svg>
-    ),
-  },
-  {
-    to: "/perfil",
-    label: "Perfil",
-    icon: (
-      <svg {...ICON_PROPS}>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
-      </svg>
-    ),
-  },
+  { to: "/missoes", label: "Missões", Icon: CircleCheck },
+  { to: "/recompensas", label: "Recompensas", Icon: Gift },
+  { to: "/perfil", label: "Perfil", Icon: UserRound },
 ];
 
 export function BottomNav() {
   return (
     <nav
       aria-label="Navegação Principal"
-      className="sticky bottom-0 z-20 rounded-t-2xl border-t border-white/10 bg-painel/90 pb-[env(safe-area-inset-bottom)]"
+      className="z-20 shrink-0 border-t border-white/10 bg-painel pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-3">
         {ITEMS.map((i) => (
@@ -64,11 +27,25 @@ export function BottomNav() {
             <NavLink
               to={i.to}
               className={({ isActive }) =>
-                `flex flex-col items-center gap-1 py-2.5 text-[11px] active:scale-95 ${isActive ? "font-bold text-rosa" : "font-medium text-texto-apagado"}`
+                `relative flex flex-col items-center py-2.5 text-[11px] transition-colors ${isActive ? "font-bold text-rosa" : "font-medium text-texto-apagado"}`
               }
             >
-              {i.icon}
-              {i.label}
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <m.span
+                      layoutId="nav-indicator"
+                      transition={indicatorTransition}
+                      aria-hidden="true"
+                      className="absolute inset-x-8 top-0 h-0.5 rounded-full bg-rosa"
+                    />
+                  )}
+                  <m.span {...tap} className="flex flex-col items-center gap-1">
+                    <i.Icon size={24} aria-hidden="true" />
+                    {i.label}
+                  </m.span>
+                </>
+              )}
             </NavLink>
           </li>
         ))}

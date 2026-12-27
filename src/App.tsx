@@ -8,33 +8,41 @@ import { MissionsView } from "./pages/MissionsView";
 import RewardsView from "./pages/RewardsView";
 import ProfileView from "./pages/ProfileView";
 import SettingsView from "./pages/SettingsView";
+import { MotionProvider } from "./components/MotionProvider";
 
 function ProfileRequired() {
   const { profile, isPaired } = useApp();
   return profile && isPaired ? <Outlet /> : <Navigate to="/comecar" replace />;
 }
 
+function Home() {
+  const { profile, isPaired } = useApp();
+  return profile && isPaired ? <Navigate to="/missoes" replace /> : <PairingView startAtProfile />;
+}
+
 const App = () => {
   return (
     <AppProvider>
-      <MobileFrame>
-        <Routes>
-          <Route path="/" element={<PairingView startAtProfile />} />
-          <Route path="/comecar" element={<PairingView />} />
+      <MotionProvider>
+        <MobileFrame>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/comecar" element={<PairingView />} />
 
-          <Route element={<ProfileRequired />}>
-            <Route element={<AppLayout />}>
-              <Route path="/missoes" element={<MissionsView />} />
-              <Route path="/recompensas" element={<RewardsView />} />
-              <Route path="/loja" element={<Navigate to="/recompensas" replace />} />
-              <Route path="/perfil" element={<ProfileView />} />
-              <Route path="/ajustes" element={<SettingsView />} />
+            <Route element={<ProfileRequired />}>
+              <Route element={<AppLayout />}>
+                <Route path="/missoes" element={<MissionsView />} />
+                <Route path="/recompensas" element={<RewardsView />} />
+                <Route path="/loja" element={<Navigate to="/recompensas" replace />} />
+                <Route path="/perfil" element={<ProfileView />} />
+                <Route path="/ajustes" element={<SettingsView />} />
+              </Route>
             </Route>
-          </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </MobileFrame>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </MobileFrame>
+      </MotionProvider>
     </AppProvider>
   );
 };

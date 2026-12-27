@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useNavigate } from "react-router";
 import { ConfirmationDialog } from "../components/ConfirmationDialog";
 import { PlayerSwitch } from "../components/PlayerSwitch";
 import { ProfileEditModal } from "../components/ProfileEditModal";
@@ -7,6 +7,11 @@ import { PLAYER_STYLE, otherPlayer } from "../data/players";
 import { useApp } from "../hooks/useApp";
 import ScreenBackground from "../components/ScreenBackground";
 import PageHeader from "../components/PageHeader";
+import { ChevronRight, Star } from "lucide-react";
+import * as m from "motion/react-m";
+import { MotionLink } from "../components/MotionLink";
+import { reveal, tapCard } from "../lib/motion";
+import { HeartIcon } from "../components/HeartIcon";
 
 interface LevelDefinition {
   name: string;
@@ -56,6 +61,8 @@ const ProfileView = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<ConfirmationAction>(null);
   const navigate = useNavigate();
+  const closeEdit = useCallback(() => setEditOpen(false), []);
+  const closeConfirmation = useCallback(() => setConfirmation(null), []);
 
   // A perspectiva de teste deve alterar todo o perfil exibido, não só as missões.
   const isOwnPerspective = currentPlayer === "a";
@@ -95,7 +102,7 @@ const ProfileView = () => {
         />
 
         <main className="flex flex-1 flex-col gap-4 px-5 pb-7 text-white">
-          <section className={`flex items-center gap-4 rounded-xl border-t-[3px] bg-painel/85 p-4 ${style.border}`}>
+          <m.section {...reveal(0)} className={`flex items-center gap-4 rounded-xl border-t-[3px] bg-painel p-4 ${style.border}`}>
             <span
               aria-hidden="true"
               className={`font-titulo grid h-16 w-16 shrink-0 place-items-center rounded-xl text-2xl font-bold text-painel ${style.bg}`}
@@ -118,9 +125,9 @@ const ProfileView = () => {
                 </p>
               )}
             </div>
-          </section>
+          </m.section>
 
-          <section className={`rounded-xl border-t-[3px] bg-painel/85 p-4 ${style.border}`}>
+          <m.section {...reveal(1)} className={`rounded-xl border-t-[3px] bg-painel p-4 ${style.border}`}>
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-bold tracking-widest text-texto-apagado uppercase">
@@ -130,8 +137,8 @@ const ProfileView = () => {
                   {level.name}
                 </h2>
               </div>
-              <span className={`grid h-10 w-10 place-items-center rounded-lg text-xl text-painel ${style.bg}`} aria-hidden="true">
-                ★
+              <span className={`grid h-10 w-10 place-items-center rounded-lg text-painel ${style.bg}`} aria-hidden="true">
+                <Star size={20} fill="currentColor" />
               </span>
             </div>
             <div className="mt-4 h-3 overflow-hidden rounded-full bg-painel-input" aria-label={`Progresso do nível: ${Math.round(level.progress)}%`} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(level.progress)}>
@@ -148,15 +155,15 @@ const ProfileView = () => {
                 <span>Nível máximo alcançado</span>
               )}
             </div>
-          </section>
+          </m.section>
 
-          <section aria-label="Estatísticas" className="grid grid-cols-3 gap-2">
+          <m.section {...reveal(2)} aria-label="Estatísticas" className="grid grid-cols-3 gap-2">
             <StatCard label="Missões feitas" value={completedMissions} />
-            <StatCard label="♥ ganhos" value={earnedHearts} />
-            <StatCard label="♥ gastos" value={spentHearts} />
-          </section>
+            <StatCard label={<><HeartIcon /> ganhos</>} value={earnedHearts} />
+            <StatCard label={<><HeartIcon /> gastos</>} value={spentHearts} />
+          </m.section>
 
-          <section className="overflow-hidden rounded-xl border border-white/10 bg-painel/85">
+          <m.section {...reveal(3)} className="overflow-hidden rounded-xl border border-white/10 bg-painel">
             {isOwnPerspective ? (
               <>
                 <ProfileAction onClick={() => setEditOpen(true)} title="Editar nome e cor" description="Atualize sua identificação no casal" />
@@ -187,7 +194,8 @@ const ProfileView = () => {
                 </p>
               </div>
             )}
-            <Link
+            <MotionLink
+              {...tapCard}
               to="/ajustes"
               className="flex items-center justify-between border-t border-white/10 px-4 py-4 active:bg-white/5"
             >
@@ -195,11 +203,11 @@ const ProfileView = () => {
                 <span className="block font-titulo font-bold text-white uppercase">Ajustes</span>
                 <span className="block text-xs text-texto-apagado">Preferências deste aparelho</span>
               </span>
-              <span className="text-xl text-texto-apagado" aria-hidden="true">›</span>
-            </Link>
-          </section>
+              <ChevronRight size={20} className="shrink-0 text-texto-apagado" aria-hidden="true" />
+            </MotionLink>
+          </m.section>
 
-          <section className="pt-2">
+          <m.section {...reveal(4)} className="pt-2">
             <h2 className="font-titulo mb-2 text-sm font-bold tracking-wide text-texto-apagado uppercase">
               Alternar perspectiva de teste
             </h2>
@@ -211,14 +219,14 @@ const ProfileView = () => {
               players={players}
               onChange={setCurrentPlayer}
             />
-          </section>
+          </m.section>
         </main>
       </ScreenBackground>
 
       <ProfileEditModal
         open={editOpen && isOwnPerspective}
         profile={profile}
-        onClose={() => setEditOpen(false)}
+        onClose={closeEdit}
         onSave={saveProfile}
       />
 
@@ -227,7 +235,7 @@ const ProfileView = () => {
         title="Sair do casal?"
         description="Seu perfil continuará salvo e os dados em memória desta sessão não serão apagados. Como ainda não há backend, o histórico não é sincronizado nem transferido para outro aparelho; isso será garantido pelo Supabase no pareamento real."
         confirmLabel="Sair do casal"
-        onClose={() => setConfirmation(null)}
+        onClose={closeConfirmation}
         onConfirm={() => {
           leaveCouple();
           setConfirmation(null);
@@ -241,7 +249,7 @@ const ProfileView = () => {
         description="Esta ação remove seu perfil e os registros em memória deste protótipo neste aparelho, além de restaurar as preferências locais ao padrão. Como os exemplos atuais não são persistidos no banco, os dados de demonstração iniciais poderão reaparecer ao recarregar o app."
         confirmLabel="Apagar dados"
         danger
-        onClose={() => setConfirmation(null)}
+        onClose={closeConfirmation}
         onConfirm={() => {
           deleteMyData();
           setConfirmation(null);
@@ -253,13 +261,13 @@ const ProfileView = () => {
 };
 
 interface StatCardProps {
-  label: string;
+  label: ReactNode;
   value: number;
 }
 
 function StatCard({ label, value }: StatCardProps) {
   return (
-    <div className="flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-painel/85 p-3">
+    <div className="flex min-w-0 flex-col justify-between rounded-xl border border-white/10 bg-painel p-3">
       <p className="font-titulo text-[11px] leading-tight font-bold text-texto-apagado uppercase">{label}</p>
       <p className="font-titulo mt-2 text-2xl font-bold text-white tabular-nums">{value}</p>
     </div>
@@ -275,7 +283,8 @@ interface ProfileActionProps {
 
 function ProfileAction({ title, description, onClick, danger = false }: ProfileActionProps) {
   return (
-    <button
+    <m.button
+      {...tapCard}
       type="button"
       onClick={onClick}
       className="flex w-full items-center justify-between gap-3 border-t border-white/10 px-4 py-4 text-left active:bg-white/5"
@@ -284,8 +293,8 @@ function ProfileAction({ title, description, onClick, danger = false }: ProfileA
         <span className={`block font-titulo font-bold uppercase ${danger ? "text-rosa-suave" : "text-white"}`}>{title}</span>
         <span className="block text-xs text-texto-apagado">{description}</span>
       </span>
-      <span className="text-xl text-texto-apagado" aria-hidden="true">›</span>
-    </button>
+      <ChevronRight size={20} className="shrink-0 text-texto-apagado" aria-hidden="true" />
+    </m.button>
   );
 }
 

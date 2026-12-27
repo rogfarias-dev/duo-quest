@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import type { NewReward, PlayerProfile } from "../types";
 import { Button } from "./Button";
+import { X } from "lucide-react";
+import * as m from "motion/react-m";
+import { tap } from "../lib/motion";
+import { HeartIcon } from "./HeartIcon";
 
 const COST_SHORTCUTS = [10, 20, 30, 50] as const;
 
@@ -91,18 +95,19 @@ function ModalBody({ recipient, onClose, onSubmit }: ModalBodyProps) {
       aria-modal="true"
       aria-labelledby={titleId}
       tabIndex={-1}
-      className="absolute inset-0 z-40 flex flex-col overflow-y-auto bg-[linear-gradient(rgb(12_12_35/0.72),rgb(12_12_35/0.88)),url('/login-bg.png')] bg-cover bg-top bg-no-repeat outline-none"
+      className="animate-sheet-up motion-reduce:animate-none absolute inset-0 z-40 flex flex-col overflow-y-auto bg-[linear-gradient(rgb(11_12_36/0.72),rgb(11_12_36/0.92)),url('/login-bg.webp')] bg-cover bg-top bg-no-repeat outline-none"
     >
       <div className="flex min-h-full flex-col px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
         <header className="flex items-start gap-3">
-          <button
+          <m.button
+            {...tap}
             type="button"
             aria-label="Fechar novo prêmio"
             onClick={onClose}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-painel text-2xl text-white active:scale-95"
+            className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-lg bg-painel text-white"
           >
-            ×
-          </button>
+            <X size={20} aria-hidden="true" />
+          </m.button>
           <div className="min-w-0">
             <p className="font-titulo text-sm font-bold text-rosa uppercase">
               Oferecer para {recipient.name}
@@ -116,7 +121,7 @@ function ModalBody({ recipient, onClose, onSubmit }: ModalBodyProps) {
           </div>
         </header>
 
-        <div className="mt-7 rounded-xl border-t-[3px] border-mapa-rio bg-painel/90 p-4">
+        <div className="mt-7 rounded-xl border-t-[3px] border-mapa-rio bg-painel p-4">
           <form id={formId} onSubmit={handleSubmit} noValidate>
             <label
               htmlFor={nameId}
@@ -174,29 +179,30 @@ function ModalBody({ recipient, onClose, onSubmit }: ModalBodyProps) {
               {COST_SHORTCUTS.map((cost) => {
                 const selected = costInput === String(cost);
                 return (
-                  <button
+                  <m.button
+                    {...tap}
                     key={cost}
                     type="button"
                     aria-pressed={selected}
                     onClick={() => setCostInput(String(cost))}
-                    className={`flex min-w-0 flex-col items-center justify-center rounded-xl border-2 border-rosa py-2 font-titulo text-xl font-bold active:scale-95 ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
+                    className={`flex min-w-0 flex-col items-center justify-center rounded-xl border-2 border-rosa py-2 font-titulo text-xl font-bold transition-colors ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
                   >
                     <span>{cost}</span>
-                    <span className="text-xs leading-none" aria-hidden="true">♥</span>
-                  </button>
+                    <span className="text-xs leading-none" aria-hidden="true"><HeartIcon decorative /></span>
+                  </m.button>
                 );
               })}
             </div>
             <p id={`${costId}-help`} className="mt-2 text-xs text-texto-apagado">
-              Escolha um atalho ou digite um valor inteiro de 5 a 100 ♥.
+              Escolha um atalho ou digite um valor inteiro de 5 a 100 <HeartIcon />.
             </p>
             {touched && !validCost && (
               <p className="mt-1 text-xs text-rosa-suave">
-                O custo deve ser um número inteiro entre 5 e 100 ♥.
+                O custo deve ser um número inteiro entre 5 e 100 <HeartIcon />.
               </p>
             )}
 
-            <div className="mt-5 rounded-lg bg-painel-input px-3 py-3 text-sm text-texto-suave">
+            <div className="mt-5 border-t border-white/10 pt-3 text-sm leading-relaxed text-texto-suave">
               {recipient.name} verá este prêmio na aba "Para você". Quando
               resgatar, você receberá o aviso para entregar.
             </div>

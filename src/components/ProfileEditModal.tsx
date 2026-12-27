@@ -1,6 +1,10 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
 import type { PlayerColor, Profile } from "../types";
 import { Button } from "./Button";
+import { Check, X } from "lucide-react";
+import * as m from "motion/react-m";
+import { popIn, tap } from "../lib/motion";
+import { HeartIcon } from "./HeartIcon";
 
 const COLOR_OPTIONS: Record<
   PlayerColor,
@@ -81,8 +85,9 @@ function ModalBody({ profile, onClose, onSave }: ModalBodyProps) {
   }
 
   return (
-    <div className="absolute inset-0 z-40 overflow-y-auto bg-noite/85 px-4 py-8">
-      <div
+    <div className="animate-fade-in motion-reduce:animate-none absolute inset-0 z-40 overflow-y-auto bg-noite/85 px-4 py-8">
+      <m.div
+        {...popIn}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -99,14 +104,15 @@ function ModalBody({ profile, onClose, onSave }: ModalBodyProps) {
               Editar dados
             </h2>
           </div>
-          <button
+          <m.button
+            {...tap}
             type="button"
             aria-label="Fechar edição de perfil"
             onClick={onClose}
-            className="grid h-10 w-10 place-items-center rounded-lg bg-painel-input text-2xl text-white"
+            className="grid h-[44px] w-[44px] shrink-0 place-items-center rounded-lg bg-painel-input text-white"
           >
-            ×
-          </button>
+            <X size={20} aria-hidden="true" />
+          </m.button>
         </header>
 
         <form onSubmit={handleSubmit} className="mt-6">
@@ -115,7 +121,6 @@ function ModalBody({ profile, onClose, onSave }: ModalBodyProps) {
           </label>
           <input
             id={nameId}
-            autoFocus
             autoComplete="nickname"
             maxLength={20}
             value={name}
@@ -129,7 +134,8 @@ function ModalBody({ profile, onClose, onSave }: ModalBodyProps) {
             {(Object.keys(COLOR_OPTIONS) as PlayerColor[]).map((option) => {
               const selected = color === option;
               return (
-                <button
+                <m.button
+                  {...tap}
                   key={option}
                   type="button"
                   aria-pressed={selected}
@@ -138,16 +144,16 @@ function ModalBody({ profile, onClose, onSave }: ModalBodyProps) {
                 >
                   <span className={`h-4 w-4 rounded-full ${COLOR_OPTIONS[option].background}`} aria-hidden="true" />
                   {COLOR_OPTIONS[option].label}
-                  {selected && <span aria-hidden="true">✓</span>}
-                </button>
+                  {selected && <Check size={16} aria-hidden="true" />}
+                </m.button>
               );
             })}
           </div>
 
-          <div className="mt-5 rounded-lg bg-painel-input p-3">
+          <div className="mt-5 border-t border-white/10 pt-3">
             <p className="text-xs text-texto-apagado">Prévia</p>
             <p className={`font-titulo mt-1 text-2xl font-bold ${COLOR_OPTIONS[color].foreground}`}>
-              ♥ {name.trim() || "Seu nome"}
+              <HeartIcon decorative /> {name.trim() || "Seu nome"}
             </p>
           </div>
 
@@ -160,7 +166,7 @@ function ModalBody({ profile, onClose, onSave }: ModalBodyProps) {
             Salvar alterações
           </Button>
         </form>
-      </div>
+      </m.div>
     </div>
   );
 }

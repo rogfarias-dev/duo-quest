@@ -3,6 +3,10 @@ import type { SubmitEvent } from "react";
 import { useNavigate } from "react-router";
 import { useApp } from "../hooks/useApp";
 import type { PlayerColor } from "../types";
+import { ArrowLeft, Check } from "lucide-react";
+import * as m from "motion/react-m";
+import { slideIn, tap } from "../lib/motion";
+import { HeartIcon } from "../components/HeartIcon";
 
 type Step = "perfil" | "parear";
 const COLOR_OPTIONS: Record<
@@ -50,7 +54,7 @@ const ProfileStep = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-xl border-t-[3px] border-rosa bg-painel/85 p-4"
+      className="rounded-xl border-t-[3px] border-rosa bg-painel p-4"
     >
       <label
         htmlFor="name"
@@ -75,18 +79,19 @@ const ProfileStep = ({
         {COLOR_KEYS.map((key) => {
           const selected = color === key;
           return (
-            <button
+            <m.button
+              {...tap}
               key={key}
               type="button"
               onClick={() => onColorChange(key)}
               aria-pressed={selected}
               aria-label={COLOR_OPTIONS[key].label}
-              className={`grid h-14 w-14 place-items-center rounded-full text-2xl font-bold text-painel ${COLOR_OPTIONS[key].bg} ${
+              className={`grid h-14 w-14 place-items-center rounded-full text-painel ${COLOR_OPTIONS[key].bg} ${
                 selected ? "ring-4 ring-white" : "opacity-60"
               }`}
             >
-              {selected ? "✓" : ""}
-            </button>
+              {selected && <Check size={24} aria-hidden="true" />}
+            </m.button>
           );
         })}
       </div>
@@ -97,16 +102,17 @@ const ProfileStep = ({
       <p
         className={`font-titulo text-2xl font-bold ${COLOR_OPTIONS[color].text}`}
       >
-        ♥ {name.trim() || "Seu nome"}
+        <HeartIcon decorative /> {name.trim() || "Seu nome"}
       </p>
 
-      <button
+      <m.button
+        {...(canContinue ? tap : {})}
         type="submit"
         disabled={!canContinue}
-        className="font-titulo mt-5 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase active:scale-95 disabled:opacity-40 disabled:active:scale-100"
+        className="font-titulo mt-5 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase disabled:opacity-40"
       >
         Continuar
-      </button>
+      </m.button>
 
       <p className="mt-3 text-center text-xs text-texto-apagado">
         Sem cadastro. Seus dados ficam neste aparelho, e limpar o navegador
@@ -127,7 +133,29 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
   const [inviteCode, setInviteCode] = useState<string | null>(null);
   const [joinCode, setJoinCode] = useState("");
 
-  const canJoin = joinCode.replace("-", "").length >= 6;
+  const [codeFeedback, setCodeFeedback] = useState("");
+
+  const canJoin = joinCode.replace(/[^A-Z0-9]/g, "").length >= 6;
+
+  async function copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCodeFeedback("Código copiado.");
+    } catch {
+      setCodeFeedback("Não foi possível copiar. Anote o código acima.");
+    }
+  }
+
+  async function shareCode(code: string) {
+    if (!navigator.share) return copyCode(code);
+    try {
+      await navigator.share({ text: `Meu código no Duo Quest: ${code}` });
+    } catch (error) {
+      // Fechar a folha de compartilhamento não é um erro.
+      if (error instanceof Error && error.name !== "AbortError") await copyCode(code);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <p className="text-center text-texto-suave">
@@ -136,7 +164,7 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
       </p>
 
       {/* ---------- Criar casal ---------- */}
-      <section className="rounded-xl border-t-[3px] border-rosa bg-painel/85 p-4">
+      <section className="rounded-xl border-t-[3px] border-rosa bg-painel p-4">
         <h2 className="font-titulo text-lg font-bold text-rosa uppercase">
           Criar casal
         </h2>
@@ -145,39 +173,48 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
         </p>
 
         {inviteCode === null ? (
-          <button
+          <m.button
+            {...tap}
             type="button"
             onClick={() => setInviteCode(fakeInviteCode())}
-            className="font-titulo mt-3 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase active:scale-95"
+            className="font-titulo mt-3 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase"
           >
             Gerar código
-          </button>
+          </m.button>
         ) : (
           <>
             <div className="mt-3 flex items-center justify-between rounded-lg border border-texto-apagado/40 bg-painel-input px-4 py-3">
               <span className="font-titulo text-2xl tracking-widest text-white">
                 {inviteCode}
               </span>
-              <button
+              <m.button
+                {...tap}
                 type="button"
-                className="text-sm text-texto-apagado underline"
+                onClick={() => void copyCode(inviteCode)}
+                className="min-h-[44px] text-sm text-texto-apagado underline"
               >
                 Copiar
-              </button>
+              </m.button>
             </div>
-            <button
+            {codeFeedback && (
+              <p role="status" className="mt-2 text-xs text-texto-suave">{codeFeedback}</p>
+            )}
+            <m.button
+              {...tap}
               type="button"
-              className="font-titulo mt-3 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase active:scale-95"
+              onClick={() => void shareCode(inviteCode)}
+              className="font-titulo mt-3 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase"
             >
               Compartilhar código
-            </button>
-            <button
+            </m.button>
+            <m.button
+              {...tap}
               type="button"
               onClick={onComplete}
-              className="font-titulo mt-2 w-full rounded-xl border border-rosa/60 py-3 text-base font-bold tracking-wide text-rosa uppercase active:scale-95"
+              className="font-titulo mt-2 w-full rounded-xl border border-rosa/60 py-3 text-base font-bold tracking-wide text-rosa uppercase"
             >
               Ir para missões
-            </button>
+            </m.button>
           </>
         )}
       </section>
@@ -185,7 +222,7 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
       <p className="text-center text-sm text-texto-suave">ou</p>
 
       {/* ---------- Entrar no casal ---------- */}
-      <section className="rounded-xl border-t-[3px] border-mapa-rio bg-painel/85 p-4">
+      <section className="rounded-xl border-t-[3px] border-mapa-rio bg-painel p-4">
         <h2 className="font-titulo text-lg font-bold text-mapa-rio uppercase">
           Entrar no casal
         </h2>
@@ -205,14 +242,15 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
           className="font-titulo mt-3 w-full rounded-lg border border-texto-apagado/40 bg-painel-input px-4 py-3 text-center text-xl tracking-widest text-white placeholder:text-base placeholder:tracking-normal placeholder:text-texto-apagado/60"
         />
 
-        <button
+        <m.button
+          {...(canJoin ? tap : {})}
           type="button"
           disabled={!canJoin}
           onClick={onComplete}
-          className="font-titulo mt-3 w-full rounded-xl bg-mapa-rio py-3 text-lg font-bold tracking-wide text-painel uppercase active:scale-95 disabled:opacity-40 disabled:active:scale-100"
+          className="font-titulo mt-3 w-full rounded-xl bg-mapa-rio py-3 text-lg font-bold tracking-wide text-painel uppercase disabled:opacity-40"
         >
           Entrar
-        </button>
+        </m.button>
       </section>
     </div>
   );
@@ -240,20 +278,21 @@ export const PairingView = ({ startAtProfile = false }: PairingViewProps) => {
   }
 
   return (
-    <main className="relative flex min-h-full flex-col bg-[url('/login-bg.png')] bg-cover bg-top bg-no-repeat">
-      <div className="absolute inset-0 bg-[#0c0c23]/75" aria-hidden="true" />
+    <main className="relative flex min-h-full flex-col bg-[url('/login-bg.webp')] bg-cover bg-top bg-no-repeat">
+      <div className="absolute inset-0 bg-noite/75" aria-hidden="true" />
 
       <header className="relative z-10 flex items-center gap-3 px-4 pt-6">
-        <button
+        <m.button
+          {...tap}
           type="button"
           aria-label="Voltar"
           onClick={() =>
             step === "parear" ? setStep("perfil") : navigate("/")
           }
-          className={`grid h-10 w-10 place-items-center rounded-lg bg-painel/80 text-xl text-white active:scale-95 ${step === "parear" ? "grid" : "hidden"}`}
+          className={`grid h-[44px] w-[44px] place-items-center rounded-lg bg-painel text-white ${step === "parear" ? "grid" : "hidden"}`}
         >
-          ←
-        </button>
+          <ArrowLeft size={20} aria-hidden="true" />
+        </m.button>
         <h1
           className={`font-titulo text-2xl font-bold text-white uppercase ${step === "parear" ? "" : "pl-4 pt-4"}`}
         >
@@ -261,7 +300,7 @@ export const PairingView = ({ startAtProfile = false }: PairingViewProps) => {
         </h1>
       </header>
 
-      <div className="relative z-10 flex flex-col justify-center px-6 py-8">
+      <m.div key={step} {...slideIn} className="relative z-10 flex flex-col justify-center px-6 py-8">
         {step === "perfil" ? (
           <ProfileStep
             name={name}
@@ -279,7 +318,7 @@ export const PairingView = ({ startAtProfile = false }: PairingViewProps) => {
             }}
           />
         )}
-      </div>
+      </m.div>
     </main>
   );
 };

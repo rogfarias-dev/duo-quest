@@ -1,4 +1,7 @@
-import { Link } from "react-router";
+import { X } from "lucide-react";
+import * as m from "motion/react-m";
+import { MotionLink } from "./MotionLink";
+import { popIn, tap } from "../lib/motion";
 
 export type MissionOnboardingStep = "welcome" | "create" | "mark" | "approve" | "complete" | "dismissed";
 
@@ -72,14 +75,14 @@ export function MissionOnboarding({ progress, onStart, onCreate, onDismiss }: Mi
   }[progress.step];
 
   return (
-    <section className="mb-3 rounded-xl border-t-[3px] border-rosa bg-painel/95 p-3 shadow-lg" aria-live="polite">
+    <m.section key={progress.step} {...popIn} className="mb-3 rounded-xl border-t-[3px] border-rosa bg-painel p-3 shadow-lg" aria-live="polite">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="font-titulo text-[10px] font-bold tracking-widest text-rosa uppercase">{content.eyebrow}</p>
           <h2 className="mt-0.5 font-titulo text-base font-bold leading-tight text-white uppercase">{content.title}</h2>
           <p className="mt-1 text-xs leading-relaxed text-texto-suave">{content.description}</p>
         </div>
-        <button type="button" onClick={onDismiss} aria-label="Dispensar tutorial" className="shrink-0 rounded-md px-2 py-1 text-xs text-texto-apagado">×</button>
+        <m.button {...tap} type="button" onClick={onDismiss} aria-label="Dispensar tutorial" className="grid h-[44px] w-[44px] shrink-0 place-items-center -mt-2 -mr-2 rounded-md text-texto-apagado"><X size={16} aria-hidden="true" /></m.button>
       </div>
       <div className="mt-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-1" aria-label={`Progresso do tutorial: ${progress.step === "welcome" ? 0 : progress.step === "create" ? 1 : progress.step === "mark" ? 2 : progress.step === "approve" ? 3 : 3} de 3`}>
@@ -88,11 +91,11 @@ export function MissionOnboarding({ progress, onStart, onCreate, onDismiss }: Mi
           ))}
         </div>
         {content.href ? (
-          <Link to={content.href} onClick={progress.step === "complete" ? onDismiss : undefined} className="rounded-lg bg-rosa px-3 py-2 font-titulo text-xs font-bold text-painel uppercase">{content.action}</Link>
+          <MotionLink {...tap} to={content.href} onClick={progress.step === "complete" ? onDismiss : undefined} className="inline-flex min-h-[44px] items-center rounded-lg bg-rosa px-3 py-2 font-titulo text-xs font-bold text-painel uppercase">{content.action}</MotionLink>
         ) : (
-          <button type="button" onClick={content.run ?? onDismiss} className="rounded-lg bg-rosa px-3 py-2 font-titulo text-xs font-bold text-painel uppercase">{content.action}</button>
+          <m.button {...tap} type="button" onClick={content.run ?? onDismiss} className="inline-flex min-h-[44px] items-center rounded-lg bg-rosa px-3 py-2 font-titulo text-xs font-bold text-painel uppercase">{content.action}</m.button>
         )}
       </div>
-    </section>
+    </m.section>
   );
 }

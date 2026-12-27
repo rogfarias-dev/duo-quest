@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef } from "react";
 import { Button } from "./Button";
+import * as m from "motion/react-m";
+import { popIn } from "../lib/motion";
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -61,8 +63,9 @@ function DialogBody({
   }, [onClose]);
 
   return (
-    <div className="absolute inset-0 z-50 flex items-end bg-noite/80 p-3 sm:items-center sm:p-5">
-      <div
+    <div className="animate-fade-in motion-reduce:animate-none absolute inset-0 z-50 flex items-end bg-noite/80 p-3 sm:items-center sm:p-5">
+      <m.div
+        {...popIn}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -92,7 +95,7 @@ function DialogBody({
             {confirmLabel}
           </Button>
         </div>
-      </div>
+      </m.div>
     </div>
   );
 }

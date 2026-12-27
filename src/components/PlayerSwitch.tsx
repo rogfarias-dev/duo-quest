@@ -1,5 +1,7 @@
 import type { PlayerId, PlayerProfile } from "../types";
 import { PLAYER_STYLE } from "../data/players";
+import * as m from "motion/react-m";
+import { tap } from "../lib/motion";
 
 interface PlayerSwitchProps {
   current: PlayerId;
@@ -22,17 +24,18 @@ export function PlayerSwitch({ current, players, onChange }: PlayerSwitchProps) 
         const selected = current === id;
 
         return (
-          <button
+          <m.button
+            {...tap}
             key={id}
             type="button"
             onClick={() => onChange(id)}
             aria-pressed={selected}
-            className={`font-titulo rounded-lg py-2 font-bold uppercase ${
+            className={`font-titulo min-h-[44px] rounded-lg py-2 transition-colors font-bold uppercase ${
               selected ? `${style.bg} text-painel` : "text-texto-apagado"
             }`}
           >
             Sou {player.name}
-          </button>
+          </m.button>
         );
       })}
     </div>
