@@ -8,6 +8,10 @@ export const MOCK_MISSIONS: Mission[] = [
     hearts: 3,
     status: "aberta",
     from: "a",
+    createdAt: new Date().toISOString(),
+    completedAt: null,
+    approvedAt: null,
+    favoriteBy: [],
   },
   {
     id: 2,
@@ -16,6 +20,10 @@ export const MOCK_MISSIONS: Mission[] = [
     hearts: 2,
     status: "em_revisao",
     from: "a",
+    createdAt: new Date().toISOString(),
+    completedAt: new Date().toISOString(),
+    approvedAt: null,
+    favoriteBy: [],
   },
   {
     id: 3,
@@ -24,5 +32,9 @@ export const MOCK_MISSIONS: Mission[] = [
     hearts: 1,
     status: "aberta",
     from: "b",
+    createdAt: new Date().toISOString(),
+    completedAt: null,
+    approvedAt: null,
+    favoriteBy: [],
   },
 ];

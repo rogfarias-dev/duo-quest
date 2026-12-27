@@ -52,7 +52,7 @@ function HeartsPicker({ value, onChange }: HeartsPickerProps) {
             aria-checked={selected}
             aria-label={`${n} ${n > 1 ? "corações" : "coração"}`}
             onClick={() => onChange(n)}
-            className={`flex h-16 items-center justify-center rounded-xl border-2 border-rosa text-2xl active:scale-95 ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
+            className={`flex h-12 items-center justify-center rounded-xl border-2 border-rosa text-xl active:scale-95 ${selected ? "bg-rosa text-painel" : "text-rosa"}`}
           >
             {"♥".repeat(n)}
           </button>
@@ -252,7 +252,7 @@ function ModalBody({
           noValidate
           className="flex flex-col flex-1"
         >
-          <header className="flex items-center gap-3 px-6 pt-6">
+          <header className="flex items-center gap-3 px-5 pt-5">
             <button
               type="button"
               aria-label="Fechar"
@@ -267,21 +267,21 @@ function ModalBody({
               </p>
               <h1
                 id={heading}
-                className="font-titulo text-3xl leading-none font-bold text-white uppercase"
+                className="font-titulo text-2xl leading-none font-bold text-white uppercase"
               >
                 Nova missão
               </h1>
             </div>
           </header>
 
-          <div className="flex-1 space-y-6 px-6 pt-6 pb-6">
+          <div className="flex-1 space-y-4 px-5 pt-4 pb-4">
             <section
-              className={`rounded-xl border-t-[3px] bg-painel/85 p-4 ${PLAYER_STYLE[players[currentPlayer].color].border}`}
+              className={`rounded-xl border-t-[3px] bg-painel/85 p-3 ${PLAYER_STYLE[players[currentPlayer].color].border}`}
             >
               {/* mission title */}
               <label
                 htmlFor="mission-title"
-                className="font-titulo text-lg font-bold text-white uppercase"
+                className="font-titulo text-sm font-bold text-white uppercase"
               >
                 Sua missão
               </label>
@@ -309,7 +309,7 @@ function ModalBody({
               {/* mission hint */}
               <label
                 htmlFor="mission-hint"
-                className="font-titulo mt-3 block text-lg font-bold text-white uppercase"
+                className="font-titulo mt-3 block text-sm font-bold text-white uppercase"
               >
                 Dica ou recado
               </label>
@@ -326,7 +326,7 @@ function ModalBody({
               <p className="text-texto-apagado">{hint.length}/70</p>
 
               {/* Valor em corações da missão. */}
-              <p className="font-titulo mt-3 text-lg font-bold text-white uppercase">
+              <p className="font-titulo mt-3 text-sm font-bold text-white uppercase">
                 Valor
               </p>
               <HeartsPicker value={hearts} onChange={setHearts} />
@@ -370,7 +370,7 @@ function ModalBody({
           <footer className="sticky bottom-0 z-10 border-t border-white/10 bg-painel/95 px-6 py-4 backdrop-blur">
             <button
               type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-rosa px-6 py-4 font-titulo text-base font-bold tracking-wide text-painel uppercase shadow-[0_0_20px_rgba(240,111,176,0.35)] active:scale-[0.99]"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-rosa px-5 py-3 font-titulo text-sm font-bold tracking-wide text-painel uppercase shadow-[0_0_20px_rgba(240,111,176,0.35)] active:scale-[0.99]"
             >
               Enviar missão
             </button>

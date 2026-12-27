@@ -11,9 +11,9 @@ export function HeartCounter({ player, hearts }: HeartCounterProps) {
 
   return (
     <div
-      className={`min-w-[4.5rem] rounded-xl border-t-[3px] bg-painel/85 px-3 py-2 text-center text-white ${style.border}`}
+      className={`min-w-[4rem] rounded-xl border-t-[3px] bg-painel/85 px-2.5 py-1.5 text-center text-white ${style.border}`}
     >
-      <p className="font-titulo text-2xl leading-none font-bold">
+      <p className="font-titulo text-xl leading-none font-bold">
         <span className={style.text} aria-hidden="true">
           ♥{" "}
         </span>

@@ -26,7 +26,7 @@ export function useMissions(includeMockData = true) {
       hint.length > 70 ||
       !isMissionHearts(data.hearts)
     ) {
-      return;
+      return null;
     }
 
     const mission: Mission = {
@@ -36,10 +36,15 @@ export function useMissions(includeMockData = true) {
       hearts: data.hearts,
       status: "aberta",
       from,
+      createdAt: new Date().toISOString(),
+      completedAt: null,
+      approvedAt: null,
+      favoriteBy: [],
     };
 
     nextId.current += 1;
     setMissions((previous) => [mission, ...previous]);
+    return mission.id;
   }
 
   /** Somente quem recebeu pode marcar uma missão aberta como feita. */
@@ -49,7 +54,7 @@ export function useMissions(includeMockData = true) {
         mission.id === id &&
         mission.status === "aberta" &&
         mission.from !== actor
-          ? { ...mission, status: "em_revisao" }
+          ? { ...mission, status: "em_revisao", completedAt: new Date().toISOString(), approvedAt: null }
           : mission,
       ),
     );
@@ -62,7 +67,7 @@ export function useMissions(includeMockData = true) {
         mission.id === id &&
         mission.status === "em_revisao" &&
         mission.from === actor
-          ? { ...mission, status: "aprovada" }
+          ? { ...mission, status: "aprovada", approvedAt: new Date().toISOString() }
           : mission,
       ),
     );
@@ -75,7 +80,7 @@ export function useMissions(includeMockData = true) {
         mission.id === id &&
         mission.status === "em_revisao" &&
         mission.from === actor
-          ? { ...mission, status: "aberta" }
+          ? { ...mission, status: "aberta", completedAt: null, approvedAt: null }
           : mission,
       ),
     );
@@ -92,6 +97,24 @@ export function useMissions(includeMockData = true) {
             mission.status !== "aprovada"
           ),
       ),
+    );
+  }
+
+
+  /** Cada participante mantém seus próprios favoritos no protótipo local. */
+  function toggleFavorite(id: number, actor: PlayerId) {
+    setMissions((previous) =>
+      previous.map((mission) => {
+        if (mission.id !== id) return mission;
+        const favorites = mission.favoriteBy ?? [];
+        const isFavorite = favorites.includes(actor);
+        return {
+          ...mission,
+          favoriteBy: isFavorite
+            ? favorites.filter((player) => player !== actor)
+            : [...favorites, actor],
+        };
+      }),
     );
   }
 
@@ -119,6 +142,7 @@ export function useMissions(includeMockData = true) {
     approveMission,
     redoMission,
     removeMission,
+    toggleFavorite,
     clearMissions,
     heartsOf,
   };

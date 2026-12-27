@@ -37,7 +37,7 @@ function getLevel(completedMissions: number) {
   return { ...level, progress, nextName: LEVELS[safeIndex + 1]?.name ?? null };
 }
 
-type ConfirmationAction = "leave" | "changePartner" | "delete" | null;
+type ConfirmationAction = "leave" | "delete" | null;
 
 const ProfileView = () => {
   const {
@@ -51,7 +51,6 @@ const ProfileView = () => {
     isPaired,
     saveProfile,
     leaveCouple,
-    changePartner,
     deleteMyData,
   } = useApp();
   const [editOpen, setEditOpen] = useState(false);
@@ -168,13 +167,6 @@ const ProfileView = () => {
                   </span>
                   <span className="rounded-md bg-painel-input px-2 py-1 text-[10px] font-bold text-texto-apagado uppercase">Em breve</span>
                 </div>
-                {isPaired && (
-                  <ProfileAction
-                    title="Alterar parceiro(a)"
-                    description="Encerrar este vínculo e conectar outra pessoa"
-                    onClick={() => setConfirmation("changePartner")}
-                  />
-                )}
                 <ProfileAction
                   title="Sair do casal"
                   description="Desfazer o pareamento sem apagar o histórico"
@@ -238,20 +230,6 @@ const ProfileView = () => {
         onClose={() => setConfirmation(null)}
         onConfirm={() => {
           leaveCouple();
-          setConfirmation(null);
-          navigate("/comecar");
-        }}
-      />
-
-      <ConfirmationDialog
-        open={isOwnPerspective && confirmation === "changePartner"}
-        title="Alterar parceiro(a)?"
-        description="Seu perfil e suas preferências continuarão salvos. Para este protótipo local, as missões, recompensas e resgates do casal atual serão limpos antes de iniciar um novo pareamento, evitando que dados de uma relação sejam exibidos para outra. Na versão Supabase, o histórico continuará vinculado ao casal anterior e o novo vínculo terá seus próprios dados."
-        confirmLabel="Conectar outra pessoa"
-        danger
-        onClose={() => setConfirmation(null)}
-        onConfirm={() => {
-          changePartner();
           setConfirmation(null);
           navigate("/comecar");
         }}

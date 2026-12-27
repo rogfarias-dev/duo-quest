@@ -3,7 +3,6 @@ import { AppProvider } from "./contexts/AppProvider";
 import { useApp } from "./hooks/useApp";
 import { MobileFrame } from "./components/MobileFrame";
 import { AppLayout } from "./components/AppLayout";
-import { LoginView } from "./pages/LoginView";
 import { PairingView } from "./pages/PairingView";
 import { MissionsView } from "./pages/MissionsView";
 import RewardsView from "./pages/RewardsView";
@@ -20,7 +19,7 @@ const App = () => {
     <AppProvider>
       <MobileFrame>
         <Routes>
-          <Route path="/" element={<LoginView />} />
+          <Route path="/" element={<PairingView startAtProfile />} />
           <Route path="/comecar" element={<PairingView />} />
 
           <Route element={<ProfileRequired />}>

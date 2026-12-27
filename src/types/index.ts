@@ -31,6 +31,10 @@ export interface Mission {
   hearts: MissionHearts;
   status: MissionStatus;
   from: PlayerId;
+  createdAt: string;
+  completedAt: string | null;
+  approvedAt: string | null;
+  favoriteBy: PlayerId[];
 }
 
 export type NewMission = Pick<Mission, "title" | "hint" | "hearts">;

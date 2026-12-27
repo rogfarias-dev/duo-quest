@@ -220,9 +220,15 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
 
 // ---------------------------
 
-export const PairingView = () => {
+interface PairingViewProps {
+  startAtProfile?: boolean;
+}
+
+export const PairingView = ({ startAtProfile = false }: PairingViewProps) => {
   const { profile, saveProfile, completePairing } = useApp();
-  const [step, setStep] = useState<Step>(() => (profile ? "parear" : "perfil"));
+  const [step, setStep] = useState<Step>(() =>
+    startAtProfile || !profile ? "perfil" : "parear",
+  );
   const [name, setName] = useState(() => profile?.name ?? "");
   const [color, setColor] = useState<PlayerColor>(() => profile?.color ?? "rosa");
 

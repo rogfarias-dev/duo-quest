@@ -6,6 +6,7 @@ import { useMissions } from "../hooks/useMissions";
 import { useRewards } from "../hooks/useRewards";
 import type { AppSettings, MissionHearts, PlayerId, PlayerColor, Profile } from "../types";
 import { AppContext } from "./AppContext";
+import type { AppContextValue } from "./AppContext";
 
 const PROFILE_STORAGE_KEY = "duo-quest:profile";
 const PAIR_STORAGE_KEY = "duo-quest:is-paired";
@@ -69,7 +70,7 @@ export function AppProvider({ children }: AppProviderProps) {
     DEFAULT_SETTINGS,
     isAppSettings,
   );
-  // Impede que os mocks do casal anterior reapareçam após trocar de parceiro.
+  // Impede que os mocks reapareçam depois de apagar os dados locais.
   const [demoDataCleared, setDemoDataCleared] = useLocalStorage<boolean>(
     DEMO_DATA_CLEARED_KEY,
     false,
@@ -105,19 +106,6 @@ export function AppProvider({ children }: AppProviderProps) {
     setCurrentPlayer("a");
   }, [setIsPaired]);
 
-  /**
-   * No protótipo de um único aparelho, os registros pertencem ao casal simulado.
-   * Ao trocar de parceiro, limpamos esses dados para não misturá-los ao novo vínculo.
-   * No backend, os registros antigos continuarão associados ao casal anterior.
-   */
-  const changePartner = useCallback(() => {
-    setIsPaired(false);
-    setCurrentPlayer("a");
-    setDemoDataCleared(true);
-    missionsApi.clearMissions();
-    rewardsApi.clearRewards();
-  }, [missionsApi, rewardsApi, setDemoDataCleared, setIsPaired]);
-
   /** Limpa perfil, preferências e os registros em memória deste protótipo. */
   const deleteMyData = useCallback(() => {
     setProfile(null);
@@ -127,6 +115,11 @@ export function AppProvider({ children }: AppProviderProps) {
     missionsApi.clearMissions();
     rewardsApi.clearRewards();
     resetSettings();
+    try {
+      window.localStorage.removeItem("duo-quest:mission-onboarding");
+    } catch {
+      // A exclusão da conta continua funcionando mesmo sem localStorage.
+    }
   }, [missionsApi, rewardsApi, resetSettings, setDemoDataCleared, setIsPaired, setProfile]);
 
   const playMissionCompletionFeedback = useCallback(() => {
@@ -174,7 +167,7 @@ export function AppProvider({ children }: AppProviderProps) {
     }
   }, [settings.missionNotifications]);
 
-  const contextValue = useMemo(
+  const contextValue: AppContextValue = useMemo(
     () => ({
       ...missionsApi,
       ...rewardsApi,
@@ -186,7 +179,6 @@ export function AppProvider({ children }: AppProviderProps) {
       isPaired,
       completePairing,
       leaveCouple,
-      changePartner,
       deleteMyData,
       settings,
       setSettings,
@@ -204,7 +196,6 @@ export function AppProvider({ children }: AppProviderProps) {
       isPaired,
       completePairing,
       leaveCouple,
-      changePartner,
       deleteMyData,
       settings,
       setSettings,

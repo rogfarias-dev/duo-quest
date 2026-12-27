@@ -13,18 +13,18 @@ function getInfo(
   const receiver = players[otherPlayer(mission.from)].name;
 
   if (mission.status === "aprovada") {
-    return `Aprovada! ${receiver} ganhou +${mission.hearts} ♥.`;
+    return `Missão aprovada! +${mission.hearts} ♥ adicionados ao saldo de ${receiver}.`;
   }
 
   if (isSender) {
     return mission.status === "em_revisao"
-      ? `${receiver} marcou como feita. Confira e aprove para liberar ${mission.hearts} ♥.`
-      : `Aguardando ${receiver} fazer esta missão.`;
+      ? `Missão concluída por ${receiver}. Confira e aprove para liberar ${mission.hearts} ♥.`
+      : `Aguardando a conclusão de ${receiver}.`;
   }
 
   return mission.status === "aberta"
-    ? `Ao marcar como feita, ${sender} recebe o aviso para aprovar.`
-    : `Aguardando ${sender} aprovar.`;
+    ? `Ao marcar como feita, a missão volta para ${sender} aprovar.`
+    : `Aguardando aprovação de ${sender}.`;
 }
 
 interface SheetBodyProps {
@@ -36,6 +36,8 @@ interface SheetBodyProps {
   onApprove: (id: number) => void;
   onRedo: (id: number) => void;
   onRemove: (id: number) => void;
+  onToggleFavorite: (id: number) => void;
+  isFavorite: boolean;
 }
 
 function SheetBody({
@@ -47,6 +49,8 @@ function SheetBody({
   onApprove,
   onRedo,
   onRemove,
+  onToggleFavorite,
+  isFavorite,
 }: SheetBodyProps) {
   const [confirmRemove, setConfirmRemove] = useState(false);
   const titleId = useId();
@@ -132,9 +136,21 @@ function SheetBody({
           </span>
         </div>
 
+        {!confirmRemove && (
+          <button
+            type="button"
+            aria-pressed={isFavorite}
+            onClick={() => onToggleFavorite(mission.id)}
+            className={`mt-3 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-bold transition-colors ${isFavorite ? "border-rosa bg-rosa/10 text-rosa" : "border-white/15 text-texto-apagado"}`}
+          >
+            <span aria-hidden="true">{isFavorite ? "★" : "☆"}</span>
+            {isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+          </button>
+        )}
+
         <p
           aria-live="polite"
-          className="mt-4 rounded-lg bg-painel-input px-3 py-3 text-sm text-texto-suave"
+          className="mt-3 rounded-lg bg-painel-input px-3 py-2.5 text-xs text-texto-suave"
         >
           {info}
         </p>
@@ -207,10 +223,12 @@ interface MissionSheetProps {
   onApprove: (id: number) => void;
   onRedo: (id: number) => void;
   onRemove: (id: number) => void;
+  onToggleFavorite: (id: number) => void;
 }
 
 export function MissionSheet({ mission, ...rest }: MissionSheetProps) {
   if (!mission) return null;
 
-  return <SheetBody key={mission.id} mission={mission} {...rest} />;
+  const isFavorite = mission.favoriteBy.includes(rest.currentPlayer);
+  return <SheetBody key={mission.id} mission={mission} isFavorite={isFavorite} {...rest} />;
 }
