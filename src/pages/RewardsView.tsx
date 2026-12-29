@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { useApp } from "../hooks/useApp";
 import { otherPlayer, PLAYER_STYLE } from "../data/players";
 import { REWARD_SUGGESTIONS } from "../data/mockRewards";
-import type { PlayerId, PlayerProfile, Redemption, Reward } from "../types";
+import type { NewReward, PlayerId, PlayerProfile, Redemption, Reward } from "../types";
 import { Button } from "../components/Button";
 import { NewRewardModal } from "../components/NewRewardModal";
 import { RedemptionDeliverySheet } from "../components/RedemptionDeliverySheet";
@@ -62,7 +62,7 @@ function HistoryCard({
         aria-hidden="true"
         className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-painel ${style.bg}`}
       >
-        <RewardIcon title={reward.title} size={24} />
+        <RewardIcon title={reward.title} icon={reward.icon} size={24} />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate font-titulo text-base leading-tight font-bold uppercase">
@@ -178,8 +178,8 @@ const RewardsView = () => {
   const closeDeliverySheet = useCallback(() => setSelectedRedemptionId(null), []);
   const closeCreateModal = useCallback(() => setCreateOpen(false), []);
 
-  function handleAddReward(title: string, cost: number): boolean {
-    const created = addReward({ title, cost }, currentPlayer);
+  function handleAddReward(data: NewReward): boolean {
+    const created = addReward(data, currentPlayer);
     if (created) {
       setCreateOpen(false);
       setActionFeedback("Prêmio adicionado! Ele já aparece na aba Para você do parceiro(a).");
@@ -316,7 +316,7 @@ const RewardsView = () => {
                         <m.li key={reward.id} {...reveal()} className="flex flex-col gap-2">
                           <div className={`flex items-center gap-3 rounded-xl border-t-[3px] bg-painel p-3 ${currentStyle.border}`}>
                             <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-painel ${currentStyle.bg}`} aria-hidden="true">
-                              <RewardIcon title={reward.title} size={20} />
+                              <RewardIcon title={reward.title} icon={reward.icon} size={20} />
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="truncate font-titulo text-base font-bold text-white uppercase">{reward.title}</p>
@@ -465,7 +465,7 @@ const RewardsView = () => {
         open={createOpen}
         recipient={partner}
         onClose={closeCreateModal}
-        onSubmit={(reward) => handleAddReward(reward.title, reward.cost)}
+        onSubmit={handleAddReward}
       />
     </>
   );

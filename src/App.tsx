@@ -9,6 +9,7 @@ import RewardsView from "./pages/RewardsView";
 import ProfileView from "./pages/ProfileView";
 import SettingsView from "./pages/SettingsView";
 import { MotionProvider } from "./components/MotionProvider";
+import { InstallPwaSheet } from "./components/InstallPwaSheet";
 
 function ProfileRequired() {
   const { profile, isPaired } = useApp();
@@ -41,6 +42,7 @@ const App = () => {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          <InstallPwaSheet />
         </MobileFrame>
       </MotionProvider>
     </AppProvider>

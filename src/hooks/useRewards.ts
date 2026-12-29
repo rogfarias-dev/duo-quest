@@ -49,6 +49,7 @@ export function useRewards(
       id: nextRewardId.current,
       title: data.title.trim(),
       cost: data.cost,
+      icon: data.icon,
       offeredBy,
       active: true,
       createdAt: new Date().toISOString(),

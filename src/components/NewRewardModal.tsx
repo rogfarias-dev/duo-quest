@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type SubmitEvent } from "react";
-import type { NewReward, PlayerProfile } from "../types";
+import type { NewReward, PlayerProfile, RewardIconId } from "../types";
+import { RewardIconPicker } from "./RewardIconPicker";
 import { Button } from "./Button";
 import { X } from "lucide-react";
 import * as m from "motion/react-m";
@@ -20,6 +21,7 @@ type ModalBodyProps = Omit<NewRewardModalProps, "open">;
 function ModalBody({ recipient, onClose, onSubmit }: ModalBodyProps) {
   const [title, setTitle] = useState("");
   const [costInput, setCostInput] = useState("30");
+  const [icon, setIcon] = useState<RewardIconId>();
   const [touched, setTouched] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const titleId = useId();
@@ -82,7 +84,7 @@ function ModalBody({ recipient, onClose, onSubmit }: ModalBodyProps) {
     setSubmitError("");
     if (!canSubmit) return;
 
-    const created = onSubmit({ title: title.trim(), cost: parsedCost });
+    const created = onSubmit({ title: title.trim(), cost: parsedCost, icon });
     if (!created) {
       setSubmitError("Não foi possível criar o prêmio. Confira os dados e tente novamente.");
     }
@@ -151,6 +153,9 @@ function ModalBody({ recipient, onClose, onSubmit }: ModalBodyProps) {
                 Digite um nome com até 40 caracteres.
               </p>
             )}
+
+            <p className="font-titulo mt-4 text-lg font-bold uppercase">Ícone</p>
+            <RewardIconPicker title={title} value={icon} onChange={setIcon} />
 
             <label
               htmlFor={costId}

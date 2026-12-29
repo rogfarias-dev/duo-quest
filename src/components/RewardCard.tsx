@@ -40,7 +40,7 @@ export function RewardCard({
           aria-hidden="true"
           className={`grid h-12 w-12 shrink-0 place-items-center rounded-lg text-painel ${style.bg}`}
         >
-          <RewardIcon title={reward.title} size={24} />
+          <RewardIcon title={reward.title} icon={reward.icon} size={24} />
         </span>
 
         <span className="min-w-0 flex-1">
