@@ -24,7 +24,7 @@ function isOnboardingProgress(value: unknown): value is MissionOnboardingProgres
   const candidate = value as Record<string, unknown>;
   const validSteps = ["welcome", "create", "mark", "approve", "complete", "dismissed"];
   return validSteps.includes(String(candidate.step)) &&
-    (candidate.missionId === null || typeof candidate.missionId === "number");
+    (candidate.missionId === null || typeof candidate.missionId === "string");
 }
 
 /**
@@ -56,7 +56,7 @@ interface MissionGroupProps {
   emptyText: string;
   players: ReturnType<typeof useApp>["players"];
   currentPlayer: PlayerId;
-  onSelect: (id: number) => void;
+  onSelect: (id: string) => void;
 }
 
 function MissionGroup({ title, missions, emptyText, players, currentPlayer, onSelect }: MissionGroupProps) {
@@ -78,7 +78,7 @@ function MissionGroup({ title, missions, emptyText, players, currentPlayer, onSe
 }
 
 export const MissionsView = () => {
-  const [selectId, setSelectId] = useState<number | null>(null);
+  const [selectId, setSelectId] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   const [filter, setFilter] = useState<MissionFilter>("todas");
   const [onboarding, setOnboarding] = useLocalStorage<MissionOnboardingProgress>(
@@ -138,7 +138,7 @@ export const MissionsView = () => {
     setFilter("aberta");
   }
 
-  function submitMissionDone(id: number) {
+  function submitMissionDone(id: string) {
     const mission = missions.find((item) => item.id === id);
     if (mission && mission.status === "aberta" && mission.from !== currentPlayer) {
       markMissionDone(id, currentPlayer);
@@ -148,7 +148,7 @@ export const MissionsView = () => {
     }
   }
 
-  function approveSelectedMission(id: number) {
+  function approveSelectedMission(id: string) {
     const mission = missions.find((item) => item.id === id);
     if (mission && mission.status === "em_revisao" && mission.from === currentPlayer) {
       approveMission(id, currentPlayer);

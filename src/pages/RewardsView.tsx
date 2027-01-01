@@ -40,7 +40,7 @@ interface HistoryCardProps {
   reward: Reward;
   currentPlayer: PlayerId;
   players: Record<PlayerId, PlayerProfile>;
-  onSelect: (id: number) => void;
+  onSelect: (id: string) => void;
 }
 
 function HistoryCard({
@@ -129,9 +129,9 @@ const RewardsView = () => {
 
   const [tab, setTab] = useState<RewardsTab>("para_voce");
   const [createOpen, setCreateOpen] = useState(false);
-  const [selectedRewardId, setSelectedRewardId] = useState<number | null>(null);
-  const [selectedRedemptionId, setSelectedRedemptionId] = useState<number | null>(null);
-  const [confirmingRewardId, setConfirmingRewardId] = useState<number | null>(null);
+  const [selectedRewardId, setSelectedRewardId] = useState<string | null>(null);
+  const [selectedRedemptionId, setSelectedRedemptionId] = useState<string | null>(null);
+  const [confirmingRewardId, setConfirmingRewardId] = useState<string | null>(null);
   const [deleteFeedback, setDeleteFeedback] = useState("");
   const [actionFeedback, setActionFeedback] = useState("");
 
@@ -188,7 +188,7 @@ const RewardsView = () => {
     return created;
   }
 
-  function handleRemoveReward(id: number) {
+  function handleRemoveReward(id: string) {
     setDeleteFeedback("");
     const result = removeReward(id, currentPlayer);
     if (result === "removed") {
@@ -208,7 +208,7 @@ const RewardsView = () => {
     if (created) setActionFeedback(`“${title}” foi adicionado aos seus prêmios.`);
   }
 
-  function handleRedeem(id: number): boolean {
+  function handleRedeem(id: string): boolean {
     const redeemed = redeemReward(id, currentPlayer);
     if (redeemed) {
       setActionFeedback("Prêmio resgatado! Seu parceiro(a) verá a entrega pendente no histórico.");
@@ -216,7 +216,7 @@ const RewardsView = () => {
     return redeemed;
   }
 
-  function handleDeliver(id: number): boolean {
+  function handleDeliver(id: string): boolean {
     const delivered = deliverRedemption(id, currentPlayer);
     if (delivered) setActionFeedback("Entrega marcada como concluída.");
     return delivered;

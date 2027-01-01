@@ -72,9 +72,9 @@ function HeartsPicker({ value, onChange }: HeartsPickerProps) {
 interface SentRowProps {
   mission: Mission;
   confirming: boolean;
-  onAskRemove: (id: number) => void;
+  onAskRemove: (id: string) => void;
   onCancel: () => void;
-  onConfirm: (id: number) => void;
+  onConfirm: (id: string) => void;
 }
 
 const SentRow = ({
@@ -139,7 +139,7 @@ interface ModalBodyProps {
   missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;
-  onRemove: (id: number) => void;
+  onRemove: (id: string) => void;
 }
 
 function ModalBody({
@@ -157,7 +157,7 @@ function ModalBody({
 
   const [touched, setTouched] = useState(false);
 
-  const [confirmingId, setConfirmingId] = useState<number | null>(null);
+  const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const heading = useId();
   const sentHeading = useId();
@@ -228,7 +228,7 @@ function ModalBody({
     onClose();
   }
 
-  function handleConfirmRemove(id: number) {
+  function handleConfirmRemove(id: string) {
     onRemove(id);
     setConfirmingId(null);
   }
@@ -390,7 +390,7 @@ interface NewMissionModalProps {
   missions: Mission[];
   onClose: () => void;
   onSubmit: (data: NewMission) => void;
-  onRemove: (id: number) => void;
+  onRemove: (id: string) => void;
 }
 
 export const NewMissionModal = ({ open, ...rest }: NewMissionModalProps) => {

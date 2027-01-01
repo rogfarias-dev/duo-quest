@@ -36,11 +36,11 @@ interface SheetBodyProps {
   currentPlayer: PlayerId;
   players: Record<PlayerId, PlayerProfile>;
   onClose: () => void;
-  onSubmit: (id: number) => void;
-  onApprove: (id: number) => void;
-  onRedo: (id: number) => void;
-  onRemove: (id: number) => void;
-  onToggleFavorite: (id: number) => void;
+  onSubmit: (id: string) => void;
+  onApprove: (id: string) => void;
+  onRedo: (id: string) => void;
+  onRemove: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
   isFavorite: boolean;
 }
 
@@ -80,7 +80,7 @@ function SheetBody({
     return () => previous?.focus({ preventScroll: true });
   }, []);
 
-  function run(action: (id: number) => void) {
+  function run(action: (id: string) => void) {
     action(mission.id);
     onClose();
   }
@@ -224,11 +224,11 @@ interface MissionSheetProps {
   currentPlayer: PlayerId;
   players: Record<PlayerId, PlayerProfile>;
   onClose: () => void;
-  onSubmit: (id: number) => void;
-  onApprove: (id: number) => void;
-  onRedo: (id: number) => void;
-  onRemove: (id: number) => void;
-  onToggleFavorite: (id: number) => void;
+  onSubmit: (id: string) => void;
+  onApprove: (id: string) => void;
+  onRedo: (id: string) => void;
+  onRemove: (id: string) => void;
+  onToggleFavorite: (id: string) => void;
 }
 
 export function MissionSheet({ mission, ...rest }: MissionSheetProps) {

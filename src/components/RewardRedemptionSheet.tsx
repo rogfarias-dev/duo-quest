@@ -11,7 +11,7 @@ interface RewardRedemptionSheetProps {
   balance: number;
   recipientName: string;
   onClose: () => void;
-  onRedeem: (rewardId: number) => boolean;
+  onRedeem: (rewardId: string) => boolean;
 }
 
 function SheetBody({

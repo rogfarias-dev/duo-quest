@@ -25,7 +25,7 @@ export interface AppSettings {
 }
 
 export interface Mission {
-  id: number;
+  id: string;
   title: string;
   hint: string;
   hearts: MissionHearts;
@@ -54,7 +54,7 @@ export type RewardIconId =
 
 /** Prêmio oferecido por um dos participantes do casal. */
 export interface Reward {
-  id: number;
+  id: string;
   title: string;
   cost: number;
   /** Vazio = ícone deduzido pelo título. */
@@ -74,8 +74,8 @@ export type RedemptionStatus = "pendente" | "entregue";
 
 /** O custo pago fica congelado no resgate, mesmo que o prêmio mude depois. */
 export interface Redemption {
-  id: number;
-  rewardId: number;
+  id: string;
+  rewardId: string;
   redeemedBy: PlayerId;
   costPaid: number;
   status: RedemptionStatus;

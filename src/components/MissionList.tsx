@@ -5,7 +5,7 @@ interface MissionListProps {
   missions: Mission[];
   players: Record<PlayerId, PlayerProfile>;
   currentPlayer: PlayerId;
-  onSelect: (id: number) => void;
+  onSelect: (id: string) => void;
   emptyText?: string;
 }
 

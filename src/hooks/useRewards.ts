@@ -38,7 +38,7 @@ export function useRewards(
   const rewardsRef = useRef<Reward[]>(initialRewards);
   const redemptionsRef = useRef<Redemption[]>([]);
   const nextRewardId = useRef(
-    Math.max(0, ...initialRewards.map((reward) => reward.id)) + 1,
+    Math.max(0, ...initialRewards.map((reward) => Number(reward.id))) + 1,
   );
   const nextRedemptionId = useRef(1);
 
@@ -46,7 +46,7 @@ export function useRewards(
     if (!isValidReward(data)) return false;
 
     const reward: Reward = {
-      id: nextRewardId.current,
+      id: String(nextRewardId.current),
       title: data.title.trim(),
       cost: data.cost,
       icon: data.icon,
@@ -63,7 +63,7 @@ export function useRewards(
   }
 
   /** Arquiva o prêmio para preservar os resgates antigos no histórico. */
-  function removeReward(id: number, actor: PlayerId): RemoveRewardResult {
+  function removeReward(id: string, actor: PlayerId): RemoveRewardResult {
     const reward = rewardsRef.current.find((item) => item.id === id);
     if (!reward || !reward.active) return "not_found";
     if (reward.offeredBy !== actor) return "not_owner";
@@ -86,7 +86,7 @@ export function useRewards(
    * Resgate local atômico: valida dono, disponibilidade e saldo antes de
    * registrar o custo congelado no histórico.
    */
-  function redeemReward(id: number, actor: PlayerId): boolean {
+  function redeemReward(id: string, actor: PlayerId): boolean {
     const reward = rewardsRef.current.find((item) => item.id === id);
     if (!reward || !reward.active || reward.offeredBy === actor) return false;
 
@@ -97,7 +97,7 @@ export function useRewards(
     if (balance < reward.cost) return false;
 
     const redemption: Redemption = {
-      id: nextRedemptionId.current,
+      id: String(nextRedemptionId.current),
       rewardId: reward.id,
       redeemedBy: actor,
       costPaid: reward.cost,
@@ -114,7 +114,7 @@ export function useRewards(
   }
 
   /** Somente quem ofereceu o prêmio pode marcar o resgate como entregue. */
-  function deliverRedemption(id: number, actor: PlayerId): boolean {
+  function deliverRedemption(id: string, actor: PlayerId): boolean {
     const redemption = redemptionsRef.current.find((item) => item.id === id);
     if (!redemption || redemption.status !== "pendente") return false;
 
@@ -154,7 +154,7 @@ export function useRewards(
     nextRedemptionId.current = 1;
   }
 
-  function hasPendingRedemption(rewardId: number): boolean {
+  function hasPendingRedemption(rewardId: string): boolean {
     return redemptions.some(
       (redemption) =>
         redemption.rewardId === rewardId && redemption.status === "pendente",

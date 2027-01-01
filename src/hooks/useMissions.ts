@@ -12,7 +12,7 @@ export function useMissions(includeMockData = true) {
   const [missions, setMissions] = useState<Mission[]>(initialMissions);
   // IDs locais começam depois dos mocks ou em 1 quando o casal inicia vazio.
   const nextId = useRef(
-    Math.max(0, ...initialMissions.map((mission) => mission.id)) + 1,
+    Math.max(0, ...initialMissions.map((mission) => Number(mission.id))) + 1,
   );
 
   function addMission(data: NewMission, from: PlayerId) {
@@ -30,7 +30,7 @@ export function useMissions(includeMockData = true) {
     }
 
     const mission: Mission = {
-      id: nextId.current,
+      id: String(nextId.current),
       title,
       hint,
       hearts: data.hearts,
@@ -48,7 +48,7 @@ export function useMissions(includeMockData = true) {
   }
 
   /** Somente quem recebeu pode marcar uma missão aberta como feita. */
-  function markMissionDone(id: number, actor: PlayerId) {
+  function markMissionDone(id: string, actor: PlayerId) {
     setMissions((previous) =>
       previous.map((mission) =>
         mission.id === id &&
@@ -61,7 +61,7 @@ export function useMissions(includeMockData = true) {
   }
 
   /** Somente quem enviou pode aprovar uma missão que está em revisão. */
-  function approveMission(id: number, actor: PlayerId) {
+  function approveMission(id: string, actor: PlayerId) {
     setMissions((previous) =>
       previous.map((mission) =>
         mission.id === id &&
@@ -74,7 +74,7 @@ export function useMissions(includeMockData = true) {
   }
 
   /** Somente quem enviou pode devolver uma missão em revisão para aberta. */
-  function redoMission(id: number, actor: PlayerId) {
+  function redoMission(id: string, actor: PlayerId) {
     setMissions((previous) =>
       previous.map((mission) =>
         mission.id === id &&
@@ -87,7 +87,7 @@ export function useMissions(includeMockData = true) {
   }
 
   /** O autor pode remover missões abertas ou em revisão, nunca aprovadas. */
-  function removeMission(id: number, actor: PlayerId) {
+  function removeMission(id: string, actor: PlayerId) {
     setMissions((previous) =>
       previous.filter(
         (mission) =>
@@ -102,7 +102,7 @@ export function useMissions(includeMockData = true) {
 
 
   /** Cada participante mantém seus próprios favoritos no protótipo local. */
-  function toggleFavorite(id: number, actor: PlayerId) {
+  function toggleFavorite(id: string, actor: PlayerId) {
     setMissions((previous) =>
       previous.map((mission) => {
         if (mission.id !== id) return mission;

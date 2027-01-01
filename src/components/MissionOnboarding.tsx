@@ -7,7 +7,7 @@ export type MissionOnboardingStep = "welcome" | "create" | "mark" | "approve" | 
 
 export interface MissionOnboardingProgress {
   step: MissionOnboardingStep;
-  missionId: number | null;
+  missionId: string | null;
 }
 
 interface MissionOnboardingProps {

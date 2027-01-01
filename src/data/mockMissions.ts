@@ -2,7 +2,7 @@ import type { Mission } from "../types";
 
 export const MOCK_MISSIONS: Mission[] = [
   {
-    id: 1,
+    id: "1",
     title: "Leve um docinho pra mim",
     hint: "Açaí com nutella, por favor!",
     hearts: 3,
@@ -14,7 +14,7 @@ export const MOCK_MISSIONS: Mission[] = [
     favoriteBy: [],
   },
   {
-    id: 2,
+    id: "2",
     title: "Lave a louça do jantar",
     hint: "Sem deixar de molho até amanhã",
     hearts: 2,
@@ -26,7 +26,7 @@ export const MOCK_MISSIONS: Mission[] = [
     favoriteBy: [],
   },
   {
-    id: 3,
+    id: "3",
     title: "Escolha o filme da noite",
     hint: "Nada de terror, combinado?",
     hearts: 1,

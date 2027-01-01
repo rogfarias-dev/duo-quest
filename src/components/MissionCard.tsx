@@ -9,7 +9,7 @@ interface MissionCardProps {
   mission: Mission;
   players: Record<PlayerId, PlayerProfile>;
   currentPlayer: PlayerId;
-  onSelect: (id: number) => void;
+  onSelect: (id: string) => void;
   index?: number;
 }
 

@@ -10,7 +10,7 @@ interface RedemptionDeliverySheetProps {
   redeemer: PlayerProfile | null;
   offerer: PlayerProfile | null;
   onClose: () => void;
-  onDeliver: (redemptionId: number) => boolean;
+  onDeliver: (redemptionId: string) => boolean;
 }
 
 function SheetBody({
