@@ -61,6 +61,18 @@ const ProfileView = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [confirmation, setConfirmation] = useState<ConfirmationAction>(null);
   const navigate = useNavigate();
+  const [actionError, setActionError] = useState("");
+
+  async function runAccountAction(action: () => Promise<void>, nextRoute?: string) {
+    setActionError("");
+    try {
+      await action();
+      if (nextRoute) navigate(nextRoute);
+    } catch (error) {
+      console.error(error);
+      setActionError("Não deu certo. Verifique sua conexão e tente de novo.");
+    }
+  }
   const closeEdit = useCallback(() => setEditOpen(false), []);
   const closeConfirmation = useCallback(() => setConfirmation(null), []);
 
@@ -102,6 +114,8 @@ const ProfileView = () => {
         />
 
         <main className="flex flex-1 flex-col gap-4 px-5 pb-7 text-white">
+          {actionError && <p role="alert" className="text-sm text-rosa-suave">{actionError}</p>}
+
           <m.section {...reveal(0)} className={`flex items-center gap-4 rounded-xl border-t-[3px] bg-painel p-4 ${style.border}`}>
             <span
               aria-hidden="true"
@@ -227,33 +241,31 @@ const ProfileView = () => {
         open={editOpen && isOwnPerspective}
         profile={profile}
         onClose={closeEdit}
-        onSave={saveProfile}
+        onSave={(next) => void runAccountAction(() => saveProfile(next))}
       />
 
       <ConfirmationDialog
         open={isOwnPerspective && confirmation === "leave"}
         title="Sair do casal?"
-        description="Seu perfil continuará salvo e os dados em memória desta sessão não serão apagados. Como ainda não há backend, o histórico não é sincronizado nem transferido para outro aparelho; isso será garantido pelo Supabase no pareamento real."
+        description="O histórico fica guardado. Você pode voltar usando o mesmo código."
         confirmLabel="Sair do casal"
         onClose={closeConfirmation}
         onConfirm={() => {
-          leaveCouple();
           setConfirmation(null);
-          navigate("/comecar");
+          void runAccountAction(leaveCouple, "/comecar");
         }}
       />
 
       <ConfirmationDialog
         open={isOwnPerspective && confirmation === "delete"}
         title="Apagar meus dados?"
-        description="Esta ação remove seu perfil e os registros em memória deste protótipo neste aparelho, além de restaurar as preferências locais ao padrão. Como os exemplos atuais não são persistidos no banco, os dados de demonstração iniciais poderão reaparecer ao recarregar o app."
+        description="Seu nome é anonimizado e você sai do casal. O histórico compartilhado continua para a outra pessoa."
         confirmLabel="Apagar dados"
         danger
         onClose={closeConfirmation}
         onConfirm={() => {
-          deleteMyData();
           setConfirmation(null);
-          navigate("/");
+          void runAccountAction(deleteMyData, "/");
         }}
       />
     </>

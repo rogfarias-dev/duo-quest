@@ -18,15 +18,6 @@ const COLOR_OPTIONS: Record<
 };
 const COLOR_KEYS: PlayerColor[] = ["rosa", "azul"];
 
-const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-function fakeInviteCode(): string {
-  let code = "";
-  for (let i = 0; i < 6; i++) {
-    code += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
-  }
-  return `${code.slice(0, 3)}-${code.slice(3)}`;
-}
-
 // ------------------------------------------
 
 interface ProfileStepProps {
@@ -35,6 +26,8 @@ interface ProfileStepProps {
   onNameChange: (name: string) => void;
   onColorChange: (color: PlayerColor) => void;
   onConfirm: () => void;
+  busy: boolean;
+  error: string;
 }
 
 const ProfileStep = ({
@@ -43,8 +36,10 @@ const ProfileStep = ({
   onNameChange,
   onColorChange,
   onConfirm,
+  busy,
+  error,
 }: ProfileStepProps) => {
-  const canContinue = name.trim().length > 0;
+  const canContinue = name.trim().length > 0 && !busy;
 
   function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -111,12 +106,13 @@ const ProfileStep = ({
         disabled={!canContinue}
         className="font-titulo mt-5 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase disabled:opacity-40"
       >
-        Continuar
+        {busy ? "Salvando…" : "Continuar"}
       </m.button>
+      {error && <p role="alert" className="mt-2 text-center text-xs text-rosa-suave">{error}</p>}
 
       <p className="mt-3 text-center text-xs text-texto-apagado">
-        Sem cadastro. Seus dados ficam neste aparelho, e limpar o navegador
-        remove sua conta.
+        Sem cadastro. O acesso à conta fica neste aparelho, e limpar o
+        navegador faz você perdê-lo.
       </p>
     </form>
   );
@@ -126,16 +122,36 @@ const ProfileStep = ({
 
 interface PairingStepProps {
   name: string;
-  onComplete: () => void;
+  onComplete: () => Promise<void>;
 }
 
 const PairingStep = ({ name, onComplete }: PairingStepProps) => {
+  const { createCouple, joinCouple } = useApp();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [inviteCode, setInviteCode] = useState<string | null>(null);
   const [joinCode, setJoinCode] = useState("");
 
   const [codeFeedback, setCodeFeedback] = useState("");
 
-  const canJoin = joinCode.replace(/[^A-Z0-9]/g, "").length >= 6;
+  const canJoin = !busy && joinCode.replace(/[^A-Z0-9]/g, "").length >= 6;
+
+  async function run(action: () => Promise<void>) {
+    setBusy(true);
+    setError("");
+    try {
+      await action();
+    } catch (cause) {
+      const message = (cause as { message?: string }).message ?? "";
+      if (message.includes("codigo_invalido")) setError("Código inválido.");
+      else if (message.includes("casal_cheio")) setError("Esse casal já está completo.");
+      else if (message.includes("saia_do_casal_atual")) setError("Saia do casal atual antes de entrar em outro.");
+      else setError("Não deu certo. Tente de novo.");
+      console.error(cause);
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function copyCode(code: string) {
     try {
@@ -176,7 +192,8 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
           <m.button
             {...tap}
             type="button"
-            onClick={() => setInviteCode(fakeInviteCode())}
+            disabled={busy}
+            onClick={() => void run(async () => setInviteCode(await createCouple()))}
             className="font-titulo mt-3 w-full rounded-xl bg-rosa py-3 text-lg font-bold tracking-wide text-painel uppercase"
           >
             Gerar código
@@ -210,7 +227,8 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
             <m.button
               {...tap}
               type="button"
-              onClick={onComplete}
+              disabled={busy}
+              onClick={() => void run(onComplete)}
               className="font-titulo mt-2 w-full rounded-xl border border-rosa/60 py-3 text-base font-bold tracking-wide text-rosa uppercase"
             >
               Ir para missões
@@ -246,12 +264,17 @@ const PairingStep = ({ name, onComplete }: PairingStepProps) => {
           {...(canJoin ? tap : {})}
           type="button"
           disabled={!canJoin}
-          onClick={onComplete}
+          onClick={() => void run(async () => {
+            await joinCouple(joinCode);
+            await onComplete();
+          })}
           className="font-titulo mt-3 w-full rounded-xl bg-mapa-rio py-3 text-lg font-bold tracking-wide text-painel uppercase disabled:opacity-40"
         >
           Entrar
         </m.button>
       </section>
+
+      {error && <p role="alert" className="text-center text-sm text-rosa-suave">{error}</p>}
     </div>
   );
 };
@@ -263,7 +286,9 @@ interface PairingViewProps {
 }
 
 export const PairingView = ({ startAtProfile = false }: PairingViewProps) => {
-  const { profile, saveProfile, completePairing } = useApp();
+  const { profile, saveProfile, refreshAccount } = useApp();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [step, setStep] = useState<Step>(() =>
     startAtProfile || !profile ? "perfil" : "parear",
   );
@@ -272,9 +297,18 @@ export const PairingView = ({ startAtProfile = false }: PairingViewProps) => {
 
   const navigate = useNavigate();
 
-  function handleProfileConfirm() {
-    saveProfile({ name: name.trim(), color });
-    setStep("parear");
+  async function handleProfileConfirm() {
+    setSaving(true);
+    setSaveError("");
+    try {
+      await saveProfile({ name: name.trim(), color });
+      setStep("parear");
+    } catch (error) {
+      console.error(error);
+      setSaveError("Não foi possível salvar. Tente de novo.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -307,13 +341,15 @@ export const PairingView = ({ startAtProfile = false }: PairingViewProps) => {
             color={color}
             onNameChange={setName}
             onColorChange={setColor}
-            onConfirm={handleProfileConfirm}
+            onConfirm={() => void handleProfileConfirm()}
+            busy={saving}
+            error={saveError}
           />
         ) : (
           <PairingStep
             name={name.trim()}
-            onComplete={() => {
-              completePairing();
+            onComplete={async () => {
+              await refreshAccount();
               navigate("/missoes");
             }}
           />

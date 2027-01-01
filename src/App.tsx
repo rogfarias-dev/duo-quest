@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router";
 import { AppProvider } from "./contexts/AppProvider";
 import { useApp } from "./hooks/useApp";
@@ -21,11 +22,37 @@ function Home() {
   return profile && isPaired ? <Navigate to="/missoes" replace /> : <PairingView startAtProfile />;
 }
 
+/** Segura as rotas até sabermos quem está usando o app. */
+function AccountGate({ children }: { children: ReactNode }) {
+  const { loading, loadFailed, refreshAccount } = useApp();
+  if (!loading) return children;
+
+  return (
+    <main className="flex min-h-full flex-col items-center justify-center gap-4 px-6 text-center text-texto-suave">
+      {loadFailed ? (
+        <>
+          <p role="alert">Não foi possível conectar. Verifique sua internet.</p>
+          <button
+            type="button"
+            onClick={() => void refreshAccount().catch(() => {})}
+            className="font-titulo min-h-[44px] rounded-xl bg-rosa px-6 font-bold text-painel uppercase"
+          >
+            Tentar de novo
+          </button>
+        </>
+      ) : (
+        <p role="status">Carregando…</p>
+      )}
+    </main>
+  );
+}
+
 const App = () => {
   return (
     <AppProvider>
       <MotionProvider>
         <MobileFrame>
+          <AccountGate>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/comecar" element={<PairingView />} />
@@ -42,6 +69,7 @@ const App = () => {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </AccountGate>
           <InstallPwaSheet />
         </MobileFrame>
       </MotionProvider>

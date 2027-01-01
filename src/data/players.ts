@@ -24,10 +24,10 @@ export function otherPlayer(id: PlayerId): PlayerId {
 /**
  * Monta a visão local dos dois lados. O ID "a" continua sendo o usuário
  * durante toda a versão local; assim, trocar a cor não troca o dono das missões.
- * O nome do parceiro é provisório até o pareamento real da E6.
  */
 export function getPlayersForProfile(
   profile: Profile | null,
+  partnerName: string | null = null,
 ): Record<PlayerId, PlayerProfile> {
   const selfColor: PlayerColor = profile?.color ?? "rosa";
   const partnerColor: PlayerColor = selfColor === "rosa" ? "azul" : "rosa";
@@ -40,7 +40,7 @@ export function getPlayersForProfile(
     },
     b: {
       id: "b",
-      name: "Parceiro(a)",
+      name: partnerName ?? "Parceiro(a)",
       color: partnerColor,
     },
   };

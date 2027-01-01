@@ -1,15 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { getPlayersForProfile } from "../data/players";
+import { useAccount } from "../hooks/useAccount";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useMissions } from "../hooks/useMissions";
 import { useRewards } from "../hooks/useRewards";
-import type { AppSettings, MissionHearts, PlayerId, PlayerColor, Profile } from "../types";
+import type { AppSettings, MissionHearts, PlayerId } from "../types";
 import { AppContext } from "./AppContext";
 import type { AppContextValue } from "./AppContext";
 
-const PROFILE_STORAGE_KEY = "duo-quest:profile";
-const PAIR_STORAGE_KEY = "duo-quest:is-paired";
 const SETTINGS_STORAGE_KEY = "duo-quest:settings";
 const DEMO_DATA_CLEARED_KEY = "duo-quest:demo-data-cleared";
 
@@ -19,21 +18,6 @@ const DEFAULT_SETTINGS: AppSettings = {
   missionNotifications: false,
   defaultMissionHearts: 2,
 };
-
-function isPlayerColor(value: unknown): value is PlayerColor {
-  return value === "rosa" || value === "azul";
-}
-
-function isProfile(value: unknown): value is Profile {
-  if (typeof value !== "object" || value === null) return false;
-  const candidate = value as Record<string, unknown>;
-  return (
-    typeof candidate.name === "string" &&
-    candidate.name.trim().length > 0 &&
-    candidate.name.trim().length <= 20 &&
-    isPlayerColor(candidate.color)
-  );
-}
 
 function isMissionHearts(value: unknown): value is MissionHearts {
   return value === 1 || value === 2 || value === 3;
@@ -55,16 +39,10 @@ interface AppProviderProps {
 }
 
 export function AppProvider({ children }: AppProviderProps) {
-  const [profile, setProfile] = useLocalStorage<Profile | null>(
-    PROFILE_STORAGE_KEY,
-    null,
-    (value): value is Profile | null => value === null || isProfile(value),
-  );
-  const [isPaired, setIsPaired] = useLocalStorage<boolean>(
-    PAIR_STORAGE_KEY,
-    false,
-    (value): value is boolean => typeof value === "boolean",
-  );
+  const {
+    loading, loadFailed, profile, partnerName, isPaired, refresh: refreshAccount,
+    saveProfile, createCouple, joinCouple, leaveCouple, deleteAccount,
+  } = useAccount();
   const [settings, setSettings, resetSettings] = useLocalStorage<AppSettings>(
     SETTINGS_STORAGE_KEY,
     DEFAULT_SETTINGS,
@@ -80,36 +58,14 @@ export function AppProvider({ children }: AppProviderProps) {
   const missionsApi = useMissions(!demoDataCleared);
   const rewardsApi = useRewards(missionsApi.heartsOf, !demoDataCleared);
 
-  const players = useMemo(() => getPlayersForProfile(profile), [profile]);
+  const players = useMemo(
+    () => getPlayersForProfile(profile, partnerName),
+    [profile, partnerName],
+  );
 
-  const saveProfile = useCallback((nextProfile: Profile) => {
-    const normalizedProfile: Profile = {
-      name: nextProfile.name.trim().slice(0, 20),
-      color: nextProfile.color,
-    };
-    setProfile(normalizedProfile);
-    setCurrentPlayer("a");
-  }, [setProfile]);
-
-  const completePairing = useCallback(() => {
-    setIsPaired(true);
-    setCurrentPlayer("a");
-  }, [setIsPaired]);
-
-  /**
-   * A saída local apenas desfaz o pareamento de demonstração.
-   * O histórico fica no estado compartilhado; a separação entre aparelhos
-   * será garantida pelo banco e pela RPC leave_couple na E5/E6.
-   */
-  const leaveCouple = useCallback(() => {
-    setIsPaired(false);
-    setCurrentPlayer("a");
-  }, [setIsPaired]);
-
-  /** Limpa perfil, preferências e os registros em memória deste protótipo. */
-  const deleteMyData = useCallback(() => {
-    setProfile(null);
-    setIsPaired(false);
+  /** Apaga os dados no banco e depois limpa o que ficou neste aparelho. */
+  const deleteMyData = useCallback(async () => {
+    await deleteAccount();
     setCurrentPlayer("a");
     setDemoDataCleared(true);
     missionsApi.clearMissions();
@@ -120,7 +76,7 @@ export function AppProvider({ children }: AppProviderProps) {
     } catch {
       // A exclusão da conta continua funcionando mesmo sem localStorage.
     }
-  }, [missionsApi, rewardsApi, resetSettings, setDemoDataCleared, setIsPaired, setProfile]);
+  }, [deleteAccount, missionsApi, rewardsApi, resetSettings, setDemoDataCleared]);
 
   const playMissionCompletionFeedback = useCallback(() => {
     if (settings.vibrationOnComplete && typeof navigator !== "undefined") {
@@ -175,9 +131,13 @@ export function AppProvider({ children }: AppProviderProps) {
       players,
       currentPlayer,
       setCurrentPlayer,
+      loading,
+      loadFailed,
+      refreshAccount,
       saveProfile,
+      createCouple,
+      joinCouple,
       isPaired,
-      completePairing,
       leaveCouple,
       deleteMyData,
       settings,
@@ -192,9 +152,13 @@ export function AppProvider({ children }: AppProviderProps) {
       profile,
       players,
       currentPlayer,
+      loading,
+      loadFailed,
+      refreshAccount,
       saveProfile,
+      createCouple,
+      joinCouple,
       isPaired,
-      completePairing,
       leaveCouple,
       deleteMyData,
       settings,
