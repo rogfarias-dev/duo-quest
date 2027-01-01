@@ -1,5 +1,10 @@
 import { useRef, useState } from "react";
-import type { Mission, MissionHearts, NewMission, PlayerId } from "../types";
+import type {
+  Mission,
+  MissionHearts,
+  NewMission,
+  PlayerId,
+} from "../types/index";
 import { MOCK_MISSIONS } from "../data/mockMissions";
 import { otherPlayer } from "../data/players";
 
@@ -54,7 +59,12 @@ export function useMissions(includeMockData = true) {
         mission.id === id &&
         mission.status === "aberta" &&
         mission.from !== actor
-          ? { ...mission, status: "em_revisao", completedAt: new Date().toISOString(), approvedAt: null }
+          ? {
+              ...mission,
+              status: "em_revisao",
+              completedAt: new Date().toISOString(),
+              approvedAt: null,
+            }
           : mission,
       ),
     );
@@ -67,7 +77,11 @@ export function useMissions(includeMockData = true) {
         mission.id === id &&
         mission.status === "em_revisao" &&
         mission.from === actor
-          ? { ...mission, status: "aprovada", approvedAt: new Date().toISOString() }
+          ? {
+              ...mission,
+              status: "aprovada",
+              approvedAt: new Date().toISOString(),
+            }
           : mission,
       ),
     );
@@ -80,7 +94,12 @@ export function useMissions(includeMockData = true) {
         mission.id === id &&
         mission.status === "em_revisao" &&
         mission.from === actor
-          ? { ...mission, status: "aberta", completedAt: null, approvedAt: null }
+          ? {
+              ...mission,
+              status: "aberta",
+              completedAt: null,
+              approvedAt: null,
+            }
           : mission,
       ),
     );
@@ -99,7 +118,6 @@ export function useMissions(includeMockData = true) {
       ),
     );
   }
-
 
   /** Cada participante mantém seus próprios favoritos no protótipo local. */
   function toggleFavorite(id: string, actor: PlayerId) {
@@ -129,8 +147,7 @@ export function useMissions(includeMockData = true) {
     return missions
       .filter(
         (mission) =>
-          mission.status === "aprovada" &&
-          otherPlayer(mission.from) === player,
+          mission.status === "aprovada" && otherPlayer(mission.from) === player,
       )
       .reduce((total, mission) => total + mission.hearts, 0);
   }
